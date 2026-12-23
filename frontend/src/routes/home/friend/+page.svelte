@@ -21,7 +21,7 @@
     ];
     const icon = (name: string) => `url('https://cdn.jsdelivr.net/gh/Rev0li/MyCss@v1.9.0/assets/icons/liens/${name.toLowerCase()}.svg')`;
 
-    // ── Demandes de films et de séries (AUTH-38) ──
+    // ── Demandes : films, séries, coup de main (AUTH-38, AUTH-39) ──
     let title = $state('');
     let busy = $state(false);
     let message = $state('');
@@ -79,10 +79,15 @@
 
     <section aria-labelledby="ask-title">
         <h2 id="ask-title">Envie d’un film ou d’une série ?</h2>
+        <p class="hint">
+            Et si tu as besoin de quelque chose, n’hésite pas à l’écrire : un service, un coup de main,
+            ou un petit outil que je peux te développer.
+        </p>
         <form onsubmit={ask}>
-            <input class="rv-field" bind:value={title} maxlength={MAX_TITLE} required aria-label="Titre du film ou de la série" placeholder="Titre du film ou de la série" autocomplete="off" />
+            <input class="rv-field" bind:value={title} maxlength={MAX_TITLE} required aria-label="Ta demande" aria-describedby="ask-note" placeholder="Un film, un coup de main…" autocomplete="off" />
             <button class="rv-pill gel" disabled={busy}>Demander</button>
         </form>
+        <p class="meta" id="ask-note">Tout le monde voit la liste, sans les noms.</p>
         {#if message}<p class="rv-msg error" role="alert">{message}</p>{/if}
         {#if data.requests.length}
             <ul class="rv-list">
@@ -90,7 +95,7 @@
                     <li>
                         <span>{r.title}</span>
                         {#if r.done}
-                            <span class="done">✓ Ajouté</span>
+                            <span class="done">✓ Fait</span>
                         {:else if r.mine}
                             <button class="rv-pill sm" type="button" disabled={busy} onclick={() => call(`/members/requests/${r.id}`, 'DELETE')} aria-label="Retirer {r.title}">Retirer</button>
                         {:else}
@@ -119,7 +124,10 @@
     h1 { margin: 0 0 0.75rem; font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; overflow-wrap: anywhere; }
     .lead { max-width: 34em; margin: 0 0 3.5rem; font-size: 1.125rem; line-height: 1.6; }
     h2 { margin: 0 0 1rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
-    form { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+    .hint { max-width: 34em; margin: 0 0 1.25rem; line-height: 1.6; }
+    form { display: flex; gap: 0.75rem; }
+    #ask-note { margin: 0.75rem 0 1rem; }
+    li { padding: 0.5rem 0; }
     .rv-field { flex: 1; min-width: 0; }
     .done { color: var(--rv-success-ink); font-size: 0.875rem; font-weight: 600; }
     @media (max-width: 760px) { main { padding: 2rem 1rem 3rem; } form { flex-direction: column; } .rv-field { flex: none; } }

@@ -43,8 +43,8 @@ tailnet  ──► admin.rev0li.duckdns.org/japprends/…  → console (rôle ad
   navigateur bloque les requêtes d'une page publique vers une adresse
   Tailscale (Local Network Access), le test disait toujours « hors tailnet ».
   Hors réseau privé, le lien Console échoue simplement (connexion coupée).
-- **Demandes** (AUTH-38) : films et séries demandés par les membres, avec leur
-  auteur. « Ajouté » le dit au membre, « Retirer » efface la ligne.
+- **Demandes** (AUTH-38) : films, séries ou coup de main demandés par les membres, avec leur
+  auteur. « Fait » le dit au membre, « Retirer » efface la ligne.
 - **Dernière activité** (AUTH-35) : chaque carte de membre dit quand il a utilisé
   le portail pour la dernière fois ; date exacte dans sa fiche. Ni SongSurf, ni un
   onglet simplement ouvert ne comptent.

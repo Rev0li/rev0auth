@@ -1,5 +1,5 @@
-// Demandes de films et de séries (AUTH-38) : règle commune au navigateur et au serveur.
-export const MAX_TITLE = 120;
+// Demandes des membres : films, séries, coup de main (AUTH-38, AUTH-39). Règle commune au navigateur et au serveur.
+export const MAX_TITLE = 300;
 
 export function cleanTitle(value: unknown): string | null {
     if (typeof value !== 'string') return null;

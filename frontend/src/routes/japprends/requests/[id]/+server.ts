@@ -3,7 +3,7 @@ import type { RequestHandler } from './$types.js';
 import { completeRequest, deleteRequest } from '$lib/server/requests.js';
 import { writeAudit } from '$lib/server/audit.js';
 
-// Demandes de films et de séries, côté admin : PUT = ajouté dans Jellyfin, DELETE = retiré
+// Demandes des membres, côté admin : PUT = fait, DELETE = retiré
 function handler(action: string, apply: (id: number) => Promise<string | null>): RequestHandler {
     return async ({ params, locals }) => {
         if (!locals.adminSession) throw error(401, 'Non autorisé.');
