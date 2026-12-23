@@ -79,7 +79,7 @@ describe('console-host — console sous son propre nom', () => {
     });
 
     it('lien vers la console depuis l’espace membre : relatif seulement sur son nom', () => {
-        expect(consoleEntryUrl(CONSOLE)).toBe('/japprends/dashboard');
+        expect(consoleEntryUrl(CONSOLE)).toBe('/japprends');
         expect(consoleEntryUrl(PORTAL)).toBe(`https://${CONSOLE}/japprends/login`);
     });
 

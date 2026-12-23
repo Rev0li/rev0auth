@@ -37,7 +37,7 @@ export function isMemberSpacePath(pathname: string): boolean {
 
 // Lien vers la console depuis l'espace membre : relatif quand on y est déjà
 export function consoleEntryUrl(host: string | null): string {
-    return isConsoleHost(host) ? '/japprends/dashboard' : consoleUrl('/japprends/login');
+    return isConsoleHost(host) ? '/japprends' : consoleUrl('/japprends/login');
 }
 
 // Adresse d'une page de la console, absolue dès qu'elle a son propre nom

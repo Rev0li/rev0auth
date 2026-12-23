@@ -3,6 +3,7 @@
     import { onMount } from 'svelte';
     import { goto, invalidateAll } from '$app/navigation';
     import AppNav from '$lib/AppNav.svelte';
+    import { JELLYFIN_URL, PORTFOLIO_URL } from '$lib/links.js';
     import { MAX_TITLE } from '$lib/requests.js';
 
     let { data }: { data: PageData } = $props();
@@ -12,8 +13,8 @@
     // ── Liens utiles, en pied de page (AUTH-34) : ils s'ouvrent dans un nouvel onglet.
     // Jellyfin n'est qu'un lien : ses comptes se gèrent dans Jellyfin, pas ici.
     const LINKS = [
-        { name: 'Jellyfin',  url: 'https://jellyfin.rev0li.duckdns.org/',  color: 'linear-gradient(135deg, #AA5CC3, #00A4DC)' },
-        { name: 'Portfolio', url: 'https://portfolio.rev0li.duckdns.org/', img: '/favicon.png' },
+        { name: 'Jellyfin',  url: JELLYFIN_URL,  color: 'linear-gradient(135deg, #AA5CC3, #00A4DC)' },
+        { name: 'Portfolio', url: PORTFOLIO_URL, img: '/favicon.png' },
         { name: 'GitHub',    url: 'https://github.com/Rev0li',             color: '#181717' },
         { name: 'LinkedIn',  url: 'https://www.linkedin.com/in/oliver-kientzler-48088020a/', color: '#0A66C2' },
         { name: 'Instagram', url: 'https://www.instagram.com/rev0li',      color: 'linear-gradient(45deg, #F58529, #DD2A7B 55%, #8134AF)' },
@@ -73,7 +74,7 @@
 <main>
     <h1>Bienvenue, {data.user.pseudo}</h1>
     <p class="lead">
-        <a class="rv-ulink" href={LINKS[0].url} target="_blank" rel="noopener">Jellyfin</a> est en ligne, pour regarder films et séries.
+        <a class="rv-ulink" href={JELLYFIN_URL} target="_blank" rel="noopener">Jellyfin</a> est en ligne, pour regarder films et séries.
         Notre téléchargeur de musique aussi : {#if data.songsurfUrl}<a class="rv-ulink" href={data.songsurfUrl}>SongSurf</a>{:else}SongSurf{/if}.
     </p>
 

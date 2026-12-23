@@ -83,6 +83,7 @@ const MATRIX: Record<string, Entry> = {
     '/japprends/passkey/register-verify POST':   { level: 'adminMember' },
     // Console admin (rôle admin + clé validée)
     '/status GET':                               { level: 'admin' },
+    '/japprends load':                           { level: 'admin' },
     '/japprends/dashboard load':                 { level: 'admin' },
     '/japprends/audit load':                     { level: 'admin' },
     '/japprends/audit/data GET':                 { level: 'admin' },

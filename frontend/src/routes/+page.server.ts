@@ -10,7 +10,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     const returnTo = safeReturnTo(url.searchParams.get('redirect'));
     if (returnTo) return { returnTo };
 
-    if (locals.adminSession)  throw redirect(302, consoleUrl('/japprends/dashboard'));
+    if (locals.adminSession)  throw redirect(302, consoleUrl('/japprends'));
     if (locals.memberSession) throw redirect(302, '/home/friend');
     return { returnTo: null };
 };

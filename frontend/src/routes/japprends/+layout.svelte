@@ -8,6 +8,7 @@
     // Onglets de la console. Membres (invitations comprises) / Sécurité vivent sur le
     // dashboard (ancre) ; Activité a ses sous-onglets, chacun sa page.
     const TABS = [
+        { id: 'home',        label: 'Accueil',     href: '/japprends' },
         { id: 'members',     label: 'Membres',     href: '/japprends/dashboard#members' },
         { id: 'requests',    label: 'Demandes',    href: '/japprends/dashboard#requests' },
         { id: 'security',    label: 'Sécurité',    href: '/japprends/dashboard#security' },
@@ -22,6 +23,7 @@
     let path = $derived(page.url.pathname);
     let inActivity = $derived(ACTIVITY_SUBTABS.some(s => s.paths.some(p => path.startsWith(p))));
     let active = $derived.by(() => {
+        if (path === '/japprends') return 'home';
         if (inActivity) return 'activity';
         if (path.startsWith('/japprends/dashboard')) {
             const h = page.url.hash.slice(1);
@@ -54,7 +56,7 @@
         avatarFilename={data.shell.avatarFilename}
         current="console"
         songsurfUrl={data.shell.songsurfUrl}
-        consoleUrl="/japprends/dashboard"
+        consoleUrl="/japprends"
         onLogout={logout}
     />
 
@@ -82,6 +84,6 @@
         display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
         max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.5rem 0;
     }
-    .tabs { display: flex; gap: 1.25rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
     @media (max-width: 760px) { .console-head { padding: 1rem 1rem 0; } }
 </style>

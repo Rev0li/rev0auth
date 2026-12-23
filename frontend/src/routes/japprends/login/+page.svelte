@@ -43,7 +43,7 @@
             const { options } = await post(`/japprends/passkey/${step}-options`);
             const response = await startAuthentication({ optionsJSON: options });
             await post(`/japprends/passkey/${step}-verify`, { response });
-            await goto('/japprends/dashboard', { invalidateAll: true });
+            await goto('/japprends', { invalidateAll: true });
         } catch (e) {
             // Lancement automatique refusé ou annulé : le bouton reste là
             if (!silent || !(e instanceof Error && e.name === 'NotAllowedError')) error = describe(e);
@@ -69,7 +69,7 @@
             const { options } = await post('/japprends/passkey/register-options', { code });
             const response = await startRegistration({ optionsJSON: options });
             await post('/japprends/passkey/register-verify', { response, name: keyName });
-            await goto('/japprends/dashboard');
+            await goto('/japprends');
         } catch (e) {
             error = describe(e);
         } finally {

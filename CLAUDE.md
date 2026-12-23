@@ -55,6 +55,7 @@ Copy `.env.example` to `.env`. Required variables:
 - `ADMIN_ORIGIN` — origin of the admin console (AUTH-11, e.g. https://admin.rev0li.duckdns.org),
   a subdomain of ORIGIN served by the same app, reachable through Tailscale only
   (Caddy); also the WebAuthn origin. Empty (dev) = console under ORIGIN's `/japprends`
+- `JELLYFIN_API_KEY` — optional, created in Jellyfin: last use and errors on the console home (AUTH-40). Server side only
 - `SONGSURF_EVENTS_SECRET` — shared secret authenticating activity events pushed by the NAS to `POST /japprends/api/songsurf-events` (SvelteKit frontend). Must be byte-identical to `SongSurf/SongSurf/.secrets`. Events land in the `songsurf_events` table, displayed on `/japprends/songsurf-journal` (downloads feed `/japprends/songsurf-activity`).
 
 ## Architecture
@@ -124,7 +125,7 @@ routes/
   home/friend/             — member space, one page: what is online, media
                              requests (AUTH-38) and useful links; the account lives in the bar menu
   members/*                — its endpoints (password, avatar, account, requests)
-  japprends/*              — admin (login = security key, dashboard, audit,
+  japprends/*              — admin (home = are my projects up, login = security key, dashboard, audit,
                              songsurf pages, passkey/* endpoints); +layout =
                              console shell (shared bar AppNav, then the console
                              tabs under it), hidden on /japprends/login

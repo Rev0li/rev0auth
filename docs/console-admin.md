@@ -43,6 +43,10 @@ tailnet  ──► admin.rev0li.duckdns.org/japprends/…  → console (rôle ad
   navigateur bloque les requêtes d'une page publique vers une adresse
   Tailscale (Local Network Access), le test disait toujours « hors tailnet ».
   Hors réseau privé, le lien Console échoue simplement (connexion coupée).
+- **Accueil** (AUTH-40, `lib/server/services.ts`) : SongSurf, Jellyfin et le
+  portfolio répondent-ils (à leur adresse publique, vérifiée à l'ouverture),
+  dernière utilisation, échecs des 7 derniers jours. Pour Jellyfin, l'usage et
+  les erreurs demandent une clé d'API : `JELLYFIN_API_KEY` dans `.secrets`.
 - **Demandes** (AUTH-38) : films, séries ou coup de main demandés par les membres, avec leur
   auteur. « Fait » le dit au membre, « Retirer » efface la ligne.
 - **Dernière activité** (AUTH-35) : chaque carte de membre dit quand il a utilisé
