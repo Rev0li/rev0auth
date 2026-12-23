@@ -75,8 +75,8 @@ readable even when the NAS / Watcher / SongSurf are down, never a live pull.
 History from before the NAS push existed is imported once by the admin button
 (`POST /japprends/songsurf-activity/import` → SongSurf `dl-logs?limit=all`,
 rows marked `source = 'songsurf-log'`, only before the first pushed event, no
-duplicates on rerun: `lib/server/songsurf-import.ts`). Logins and technical
-events: `/japprends/songsurf-journal`, which also shows **who is online**:
+duplicates on rerun: `lib/server/songsurf-import.ts`). Failures and
+ZIP exports: `/japprends/songsurf-journal`, which also shows **who is online**:
 `lib/server/presence.ts`, in memory only (reset on deploy), touched by
 `hooks.server.ts` on every request of a member session (place = gated service
 for `/auth/verify`, `console`, or `portail`) plus a 60 s heartbeat from

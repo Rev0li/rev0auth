@@ -18,6 +18,7 @@
     const ACTIVITY_SUBTABS = [
         { id: 'songsurf', label: 'SongSurf',   href: '/japprends/songsurf-activity', paths: ['/japprends/songsurf-activity'] },
         { id: 'journal',  label: 'Journal',    href: '/japprends/songsurf-journal',  paths: ['/japprends/songsurf-journal'] },
+        { id: 'audit',    label: 'Actions',    href: '/japprends/audit',              paths: ['/japprends/audit'] },
     ] as const;
 
     let path = $derived(page.url.pathname);

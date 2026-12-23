@@ -1,80 +1,75 @@
 <script lang="ts">
+    // Activité › Actions admin : ce qui a été fait dans la console, et par qui
     import type { PageData } from './$types.js';
 
     let { data }: { data: PageData } = $props();
-    let entries = $state([...data.entries]);
-    let filter = $state('');
 
-    let filtered = $derived(
-        filter
-            ? entries.filter(e =>
-                e.action.includes(filter) ||
-                e.actorPseudo.includes(filter) ||
-                e.target.includes(filter))
-            : entries
-    );
+    const LABELS: Record<string, string> = {
+        admin_login:              'Console ouverte',
+        admin_login_failed:       'Ouverture de la console refusée',
+        admin_passkey_registered: 'Clé de sécurité ajoutée',
+        admin_passkey_deleted:    'Clé de sécurité retirée',
+        create_invite:            'Invitation créée',
+        delete_invite:            'Invitation retirée',
+        update_user:              'Membre modifié',
+        delete_user:              'Membre supprimé',
+        set_password:             'Mot de passe réinitialisé',
+        remove_password:          'Mot de passe retiré',
+        complete_request:         'Demande faite',
+        delete_request:           'Demande retirée',
+    };
 
-    async function refresh() {
-        const r = await fetch('/japprends/audit/data');
-        if (r.ok) entries = await r.json();
+    // Un changement de membre est noté en JSON : {"role":"mod"}
+    const WORDS: Record<string, string> = {
+        role: 'rôle', active: 'actif', approved: 'approuvé', true: 'oui', false: 'non',
+        guest: 'invité', member: 'membre', mod: 'modérateur',
+    };
+    function readable(detail: string): string {
+        if (!detail.startsWith('{')) return detail;
+        try {
+            return Object.entries(JSON.parse(detail)).map((pair) => pair.map((v) => WORDS[String(v)] ?? String(v)).join(' : ')).join(', ');
+        } catch { return detail; }
     }
 
+    let filter = $state('');
+    let entries = $derived(data.entries.map((e) => ({ ...e, label: LABELS[e.action] ?? e.action, detail: readable(e.detail) })));
+    let shown = $derived.by(() => {
+        const f = filter.trim().toLowerCase();
+        return f ? entries.filter((e) => [e.label, e.actorPseudo, e.target].some((v) => v.toLowerCase().includes(f))) : entries;
+    });
+
     function fmt(epoch: number) {
-        return new Date(epoch * 1000).toLocaleString('fr-FR');
+        return new Date(epoch * 1000).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium', timeStyle: 'short' });
     }
 </script>
 
-<svelte:head><title>Audit log — rev0auth</title></svelte:head>
+<svelte:head><title>Actions admin — console rev0li</title></svelte:head>
 
-<main class="audit-page">
-    <header>
-        <h1>Audit log admin</h1>
-        <div class="actions">
-            <input type="text" placeholder="Filtrer (action / acteur / cible)" bind:value={filter} />
-            <button class="rv-pill sm" onclick={refresh}>Rafraîchir</button>
-        </div>
-    </header>
-
-    {#if filtered.length === 0}
-        <p class="empty">Aucune entrée.</p>
+<main>
+    <h2>Actions admin</h2>
+    <input class="rv-field" type="search" bind:value={filter} placeholder="Chercher une action ou un membre" aria-label="Chercher une action ou un membre" />
+    {#if shown.length}
+        <ul class="rv-list">
+            {#each shown as e (e.id)}
+                <li>
+                    <span>
+                        {e.label}{e.target ? ` : ${e.target}` : ''}
+                        {#if e.detail}<br /><span class="meta">{e.detail}</span>{/if}
+                    </span>
+                    <span class="meta when">{e.actorPseudo}<br />{fmt(e.createdAt)}</span>
+                </li>
+            {/each}
+        </ul>
     {:else}
-        <table>
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Action</th>
-                    <th>Acteur</th>
-                    <th>Cible</th>
-                    <th>Détail</th>
-                </tr>
-            </thead>
-            <tbody>
-                {#each filtered as e (e.id)}
-                    <tr>
-                        <td class="ts">{fmt(e.createdAt)}</td>
-                        <td class="action">{e.action}</td>
-                        <td>{e.actorPseudo}</td>
-                        <td>{e.target || '—'}</td>
-                        <td class="detail">{e.detail || '—'}</td>
-                    </tr>
-                {/each}
-            </tbody>
-        </table>
+        <p class="meta">Aucune action.</p>
     {/if}
 </main>
 
 <style>
-    .audit-page { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
-    h1 { margin: 0; font-size: 1.4rem; }
-    .actions { display: flex; gap: .5rem; align-items: center; }
-    .actions input { padding: .4rem .6rem; border: 1px solid var(--rv-line); border-radius: var(--rv-radius-sm); min-width: 220px; }
-    .actions button { padding: .4rem .8rem; cursor: pointer; }
-    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rv-line); }
-    th { background: var(--rv-panel); font-weight: 600; }
-    .ts { white-space: nowrap; color: var(--rv-muted); font-variant-numeric: tabular-nums; }
-    .action { font-family: var(--rv-font-mono); color: var(--rv-turq-ink); }
-    .detail { color: var(--rv-muted); }
-    .empty { color: var(--rv-muted); padding: 2rem; text-align: center; }
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    h2 { margin: 0 0 1rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    .rv-field { max-width: 360px; margin-bottom: 1rem; }
+    li { padding: 0.5rem 0; }
+    .when { flex: none; text-align: right; }
+    @media (max-width: 760px) { main { padding: 1.5rem 1rem 3rem; } .rv-field { max-width: none; } }
 </style>

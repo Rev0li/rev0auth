@@ -3,6 +3,9 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 // AUTH-07 : en prod, le cookie de session vaut pour le portail et tous ses
 // sous-domaines ; en dev (http://localhost), il reste lié à l'hôte.
 
+// Chaque test recharge BetterAuth en entier : lent quand la machine est occupée
+vi.setConfig({ testTimeout: 20_000 });
+
 const ORIGINAL_ORIGIN = process.env.ORIGIN;
 
 async function sessionCookie(origin: string) {

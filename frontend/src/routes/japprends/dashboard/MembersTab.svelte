@@ -40,8 +40,8 @@
     let deleteBusy = $state(false);
     let deleteErr = $state('');
 
-    // ── Rôle (AUTH-27) : Modérateur n'a pas encore de droits propres (futur
-    // tableau blanc). Admin demande une confirmation : effet immédiat dans les
+    // ── Rôle (AUTH-27) : Modérateur n'a pas encore de droits propres.
+    // Admin demande une confirmation : effet immédiat dans les
     // services derrière la porte, console seulement après une clé enregistrée.
     const ROLE_CHOICES = [
         { id: 'member', label: 'Membre' },
@@ -185,7 +185,7 @@
 <div class="members-tab">
 
     <header class="tab-header">
-        <h2>Membres <span class="count">{users.length}</span></h2>
+        <h2>Membres ({users.length})</h2>
         {#if pending.length}
             <span class="sub">· {pending.length} invitation{pending.length > 1 ? 's' : ''} en attente</span>
         {/if}
@@ -210,7 +210,7 @@
 
     <div class="grid">
         {#each users as u (u.pseudo)}
-            <button class="card member" onclick={() => openMember(u)}>
+            <button class="rv-key card" onclick={() => openMember(u)}>
                 <img class="avatar" src={avatar(u.pseudo)} alt="" loading="lazy" />
                 <span class="pseudo">{u.pseudo}</span>
                 <span class="role" class:admin={u.role === 'admin'}>{ROLE_LABEL[u.role] ?? u.role}</span>
@@ -243,13 +243,27 @@
 </div>
 
 <!-- Fiche d'un membre -->
-<dialog bind:this={dialog} class="sheet" onclose={() => { selected = null; }}>
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<dialog
+    bind:this={dialog}
+    class="rv-win rv-dialog"
+    aria-label="Fiche de {selected?.pseudo ?? 'membre'}"
+    onclose={() => { selected = null; }}
+    onclick={(e) => { if (e.target === dialog) dialog?.close(); }}
+>
+    <div class="rv-win-bar" aria-hidden="true">
+        <span class="rv-gels"><i class="rv-gel"></i><i class="rv-gel rose"></i><i class="rv-gel ocre"></i></span>
+        <span class="rv-win-title"><span>membre</span></span>
+    </div>
     {#if selected}
-        <button class="close" aria-label="Fermer" onclick={() => dialog?.close()}>✕</button>
+    <div class="rv-dialog-body">
+        <div class="rv-dialog-head">
+            <h3>{selected.pseudo}</h3>
+            <button class="rv-icon-btn" type="button" aria-label="Fermer" onclick={() => dialog?.close()}>✕</button>
+        </div>
         <div class="sheet-head">
             <img class="avatar big" src={avatar(selected.pseudo)} alt="" />
             <div>
-                <h3>{selected.pseudo}</h3>
                 <p class="meta">{ROLE_LABEL[selected.role] ?? selected.role} · depuis {since(selected.createdAt)}</p>
                 <p class="meta">{selected.lastActiveAt ? `Dernière activité : ${seenExact(selected.lastActiveAt)}` : 'Pas encore vu sur le portail'}</p>
             </div>
@@ -286,13 +300,13 @@
                     </div>
                 {/if}
                 {#if selected.role === 'mod' && !confirmAdmin}
-                    <p class="meta">Modérateur : mêmes accès qu’un membre pour l’instant (droits à venir avec le tableau blanc).</p>
+                    <p class="meta">Modérateur : mêmes accès qu’un membre pour l’instant.</p>
                 {/if}
             {/if}
             {#if roleMsg}<p class="feedback" role="status">{roleMsg}</p>{/if}
         </section>
 
-        <section class="spaced">
+        <section>
             <h4>Mot de passe</h4>
             {#if pwdOpen}
                 <form class="row" onsubmit={(e) => { e.preventDefault(); resetPassword(); }}>
@@ -322,6 +336,7 @@
                 {#if deleteErr}<p class="err">{deleteErr}</p>{/if}
             </section>
         {/if}
+    </div>
     {/if}
 </dialog>
 
@@ -329,14 +344,8 @@
     .members-tab { display: flex; flex-direction: column; gap: 1.25rem; }
 
     .tab-header { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-    .tab-header h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+    .tab-header h2 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
     .sub { font-size: 0.875rem; color: var(--rv-muted); }
-    .count {
-        display: inline-flex; align-items: center; justify-content: center;
-        background: var(--rv-panel); border-radius: 99px;
-        font-size: 0.75rem; font-weight: 500; padding: 1px 7px;
-        color: var(--rv-muted);
-    }
     .invite-btn { margin-left: auto; }
     .copy { margin-top: 0.5rem; }
 
@@ -370,13 +379,10 @@
     .card {
         display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
         padding: 1.25rem 0.75rem 1rem;
-        border: 1px solid var(--rv-line); border-radius: var(--rv-radius-window);
-        background: var(--rv-surface); color: var(--rv-ink);
+        border-radius: var(--rv-radius-window);
         font: inherit; text-align: center;
     }
-    .card.member { cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
-    .card.member:hover, .card.member:focus-visible { border-color: var(--rv-turq-ink); transform: translateY(-2px); }
-    .card.invite { border-style: dashed; background: transparent; }
+    .card.invite { border: 1px dashed var(--rv-line-strong); }
 
     .avatar {
         width: 64px; height: 64px; border-radius: 50%;
@@ -402,28 +408,14 @@
     .expired { margin: 0; font-size: 0.8125rem; color: var(--rv-muted); text-align: center; }
 
     /* ── Fiche ── */
-    .sheet {
-        width: min(420px, calc(100vw - 2rem));
-        border: 1px solid var(--rv-line); border-radius: var(--rv-radius-sm);
-        background: var(--rv-surface); color: var(--rv-ink);
-        padding: 1.5rem; position: relative;
-    }
-    .sheet::backdrop { background: color-mix(in oklab, var(--rv-band) 45%, transparent); }
-    .close {
-        position: absolute; top: 0.75rem; right: 0.75rem;
-        background: none; border: none; cursor: pointer;
-        color: var(--rv-muted); font-size: 0.875rem; padding: 4px 8px;
-    }
-    .sheet-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
-    .sheet-head h3 { margin: 0; font-size: 1.125rem; }
+    .sheet-head { display: flex; align-items: center; gap: 1rem; }
     .sheet-head .meta { margin: 0.25rem 0 0; font-size: 0.8125rem; }
-    .sheet section { display: flex; flex-direction: column; gap: 0.6rem; align-items: flex-start; }
-    .sheet h4 {
+    dialog section { display: flex; flex-direction: column; gap: 0.6rem; align-items: flex-start; }
+    dialog h4 {
         margin: 0; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
         letter-spacing: 0.05em; color: var(--rv-muted);
     }
-    .sheet .row { width: 100%; }
-    .sheet section.spaced { margin-top: 1.5rem; }
+    dialog .row { width: 100%; }
 
     .confirm-box {
         width: 100%; padding: 0.875rem 1rem;
@@ -434,6 +426,6 @@
     .confirm-box p { margin: 0; font-size: 0.875rem; }
     .confirm-box ul { margin: 0; padding-left: 1.1rem; font-size: 0.8125rem; color: var(--rv-muted); line-height: 1.45; }
 
-    .danger-zone { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--rv-line); }
+    .danger-zone { padding-top: 1rem; border-top: 1px solid var(--rv-line); }
     .danger-zone p { margin: 0; font-size: 0.875rem; }
 </style>
