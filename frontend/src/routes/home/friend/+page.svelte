@@ -5,7 +5,6 @@
     import { slide } from 'svelte/transition';
     import AppNav from '$lib/AppNav.svelte';
     import songsurfShot from '$lib/assets/services/songsurf.webp';
-    import jellyfinShot from '$lib/assets/services/jellyfin.webp';
     import {
         BG_COLORS, FACE_COUNT,
         faceSeeds, decodeAvatarFilename,
@@ -15,23 +14,16 @@
 
     let consoleUrl = $derived(data.user.role === 'admin' ? data.consoleUrl : null);
 
-    // ── Services (AUTH-26) : une carte par service, capture en haut ──
-    // Captures sans info perso (pseudo masqué, bibliothèque floutée) : une
-    // image du site est lisible par son adresse.
-    type Service = { id: string; name: string; desc: string; note?: string; url: string | null; shot: string; newTab?: boolean };
-    let SERVICES = $derived<Service[]>([
-        {
-            id: 'songsurf', name: 'SongSurf',
-            desc: 'Ajoute et range ta musique.',
-            url: data.songsurfUrl, shot: songsurfShot,
-        },
-        {
-            id: 'jellyfin', name: 'Jellyfin',
-            desc: 'Écoute et regarde.',
-            note: 'Il a ses propres identifiants, demande-les à l’admin.',
-            url: 'https://jellyfin.rev0li.duckdns.org', shot: jellyfinShot, newTab: true,
-        },
-    ]);
+    // ── Liens utiles, en pied de page (AUTH-34) : ils s'ouvrent dans un nouvel onglet.
+    // Jellyfin n'est qu'un lien : ses comptes se gèrent dans Jellyfin, pas ici.
+    const LINKS = [
+        { name: 'Jellyfin',  url: 'https://jellyfin.rev0li.duckdns.org/' },
+        { name: 'Portfolio', url: 'https://portfolio.rev0li.duckdns.org/' },
+        { name: 'GitHub',    url: 'https://github.com/Rev0li' },
+        { name: 'LinkedIn',  url: 'https://www.linkedin.com/in/oliver-kientzler-48088020a/' },
+        { name: 'Instagram', url: 'https://www.instagram.com/rev0li' },
+        { name: 'TikTok',    url: 'https://www.tiktok.com/@rev0li_dev' },
+    ];
 
     // ── Mon compte : tuiles façon menu de jeu, une seule ouverte à la fois ──
     type Tile = 'password' | 'avatar' | 'delete';
@@ -151,39 +143,30 @@
 <main>
 <h1>Bienvenue, {data.user.pseudo}</h1>
 
-<!-- ── Services ── -->
-<section>
-    <div class="services">
-        {#each SERVICES as s (s.id)}
-            <!-- Toute la carte est le lien ; le « bouton » n'est qu'un repère visuel -->
-            <svelte:element
-                this={s.url ? 'a' : 'div'}
-                class="rv-win service"
-                class:off={!s.url}
-                href={s.url ?? undefined}
-                target={s.url && s.newTab ? '_blank' : undefined}
-                rel={s.url && s.newTab ? 'noopener' : undefined}
-                aria-label={s.url ? `Ouvrir ${s.name}` : undefined}
-            >
-                <span class="rv-win-bar">
-                    <span class="rv-gels"><i class="rv-gel"></i><i class="rv-gel rose"></i><i class="rv-gel ocre"></i></span>
-                    <span class="rv-win-title"><span>{s.id}.app</span></span>
-                </span>
-                <img src={s.shot} alt="" width="800" height="500" loading="lazy" />
-                <span class="service-body">
-                    <strong>{s.name}</strong>
-                    <span>{s.desc}</span>
-                    {#if s.note}<span class="note">{s.note}</span>{/if}
-                    {#if s.url}
-                        <span class="rv-pill" class:gel={s.id === 'songsurf'}>Ouvrir{s.newTab ? ' ↗' : ''}</span>
-                    {:else}
-                        <span class="note">Indisponible pour le moment.</span>
-                    {/if}
-                </span>
-            </svelte:element>
-        {/each}
-    </div>
-</section>
+<!-- ── SongSurf ── toute la carte est le lien ; le « bouton » n'est qu'un repère visuel.
+     Capture sans info perso : une image du site est lisible par son adresse. -->
+<svelte:element
+    this={data.songsurfUrl ? 'a' : 'div'}
+    class="rv-win service"
+    class:off={!data.songsurfUrl}
+    href={data.songsurfUrl || undefined}
+    aria-label={data.songsurfUrl ? 'Ouvrir SongSurf' : undefined}
+>
+    <span class="rv-win-bar">
+        <span class="rv-gels"><i class="rv-gel"></i><i class="rv-gel rose"></i><i class="rv-gel ocre"></i></span>
+        <span class="rv-win-title"><span>songsurf.app</span></span>
+    </span>
+    <img src={songsurfShot} alt="" width="800" height="500" />
+    <span class="service-body">
+        <strong>SongSurf</strong>
+        <span>Ajoute et range ta musique.</span>
+        {#if data.songsurfUrl}
+            <span class="rv-pill gel">Ouvrir</span>
+        {:else}
+            <span class="note">Indisponible pour le moment.</span>
+        {/if}
+    </span>
+</svelte:element>
 
 <!-- ── Mon compte ── -->
 <section id="compte">
@@ -287,22 +270,31 @@
 </section>
 </main>
 
+<footer class="rv-footer">
+    {#each LINKS as l (l.name)}<a href={l.url} target="_blank" rel="noopener">{l.name}</a>{/each}
+</footer>
+
 <style>
-    main { max-width: 896px; margin: 0 auto; padding: 3.5rem 1.5rem 6rem; }
+    main { max-width: 896px; margin: 0 auto; padding: 3.5rem 1.5rem 5rem; }
     h1 { margin: 0 0 2.5rem; font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; overflow-wrap: anywhere; }
     h2 { margin: 0 0 1.25rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
     #compte { margin-top: 4rem; scroll-margin-top: 5rem; }
 
-    /* ── Services ── */
-    .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.75rem; }
-    .service { display: flex; flex-direction: column; text-decoration: none; transition: transform var(--rv-dur) var(--rv-ease); }
+    /* ── SongSurf ── capture à gauche, texte à droite ; l'un sous l'autre sur téléphone */
+    .service { display: grid; grid-template-columns: 1.4fr 1fr; text-decoration: none; transition: transform var(--rv-dur) var(--rv-ease); }
     a.service:hover { transform: translateY(-3px); }
     .service.off { opacity: 0.6; }
-    .service img { display: block; width: 100%; height: auto; border-bottom: var(--rv-line-w) solid var(--rv-ink); }
-    .service-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1.25rem 1.5rem 1.5rem; }
-    .service-body strong { font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.1; }
-    .service-body .rv-pill { margin-top: auto; }
-    .note { padding-bottom: 0.5rem; font-size: 0.875rem; color: var(--rv-muted); }
+    .service .rv-win-bar { grid-column: 1 / -1; }
+    .service img { display: block; width: 100%; height: auto; border-right: var(--rv-line-w) solid var(--rv-ink); }
+    .service-body { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.75rem; padding: 1.5rem 2rem; }
+    .service-body strong { font-size: 2rem; letter-spacing: -0.02em; line-height: 1.1; }
+    .service-body .rv-pill { margin-top: 0.75rem; }
+    .note { font-size: 0.875rem; color: var(--rv-muted); }
+    @media (max-width: 700px) {
+        .service { grid-template-columns: 1fr; }
+        .service img { border-right: 0; border-bottom: var(--rv-line-w) solid var(--rv-ink); }
+        .service-body { padding: 1.25rem 1.5rem 1.5rem; }
+    }
 
     /* ── Mon compte ── */
     .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }

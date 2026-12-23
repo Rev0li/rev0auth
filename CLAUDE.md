@@ -174,7 +174,7 @@ its look in MyCss only.
 
 ## Styles (AUTH-14, AUTH-33)
 
-- Single source: MyCss, pinned in `frontend/src/app.html` (`@v1.5.0`: tokens, base,
+- Single source: MyCss, pinned in `frontend/src/app.html` (`@v1.6.0`: tokens, base,
   components; keep the same version as SongSurf). Use its `.rv-*` components
   (`rv-pill`, `rv-win`, `rv-field`, `rv-msg`, `rv-seg`…): no home-made button, card
   or field. A missing component is added to MyCss, not here. Page styles = layout

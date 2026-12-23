@@ -7,8 +7,8 @@ service. Remplace l'ancien passage de JWT (`AUTH_JWT_SECRET`), retiré en AUTH-0
 
 **Jellyfin n'est pas derrière la porte** (décision AUTH-10, phase 1) : c'est un
 simple lien public, avec le login propre de Jellyfin, sans lien avec les comptes
-du portail. Le portail affiche le bouton « Ouvrir Jellyfin » à tout membre
-(AUTH-18). `jellyfin` reste dans `SERVICES` pour une phase suivante.
+du portail. Le portail n'affiche qu'un lien « Jellyfin » en pied de page
+(AUTH-34) : les comptes Jellyfin se gèrent dans Jellyfin. `jellyfin` reste dans `SERVICES` pour une phase suivante.
 
 ---
 
