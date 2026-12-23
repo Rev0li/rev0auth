@@ -50,45 +50,36 @@
     <AppNav
         pseudo={data.shell.pseudo}
         avatarSrc={data.shell.avatarUrl}
-        badge="admin"
-        space={{ current: 'console', memberUrl: data.shell.memberUrl, consoleUrl: '/japprends/dashboard' }}
+        current="console"
+        songsurfUrl={data.shell.songsurfUrl}
+        consoleUrl="/japprends/dashboard"
         onLogout={logout}
-    >
-        {#snippet tabs()}
-            {#each TABS as t (t.id)}
-                <a aria-current={active === t.id ? 'page' : undefined} href={t.href} onclick={(e) => switchTab(e, t.href)}>{t.label}</a>
-            {/each}
-        {/snippet}
-    </AppNav>
+    />
 
-    {#if inActivity}
-        <nav class="subtabs" aria-label="Activité">
-            {#each ACTIVITY_SUBTABS as s (s.id)}
-                {@const on = s.paths.some(p => path.startsWith(p))}
-                <a class="subtab" class:active={on} aria-current={on ? 'page' : undefined} href={s.href}>{s.label}</a>
+    <div class="console-head">
+        <nav class="tabs" aria-label="Console">
+            {#each TABS as t (t.id)}
+                <a class="rv-nav-link" aria-current={active === t.id ? 'page' : undefined} href={t.href} onclick={(e) => switchTab(e, t.href)}>{t.label}</a>
             {/each}
         </nav>
-    {/if}
+        {#if inActivity}
+            <nav class="rv-seg" aria-label="Activité">
+                {#each ACTIVITY_SUBTABS as s (s.id)}
+                    <a aria-current={s.paths.some(p => path.startsWith(p)) ? 'page' : undefined} href={s.href}>{s.label}</a>
+                {/each}
+            </nav>
+        {/if}
+    </div>
 {/if}
 
 {@render children()}
 
 <style>
-    /* Sous-onglets d'Activité : des pastilles en haut de la page, pas une
-       deuxième barre (AUTH-28) */
-    .subtabs {
-        display: flex; gap: 6px; overflow-x: auto;
-        max-width: 1100px; margin: 0 auto;
-        padding: 1.25rem 1rem 0;
+    /* Onglets de la console : sous la barre commune (AUTH-33) */
+    .console-head {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+        max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.5rem 0;
     }
-    .subtab {
-        height: 28px; padding: 0 12px;
-        display: inline-flex; align-items: center;
-        border: 1px solid var(--rv-line); border-radius: var(--rv-radius-control, 999px);
-        font: 500 0.8125rem/1 var(--rv-font-sans);
-        color: var(--rv-muted); text-decoration: none; white-space: nowrap;
-        transition: color 0.15s, border-color 0.15s, background 0.15s;
-    }
-    .subtab:hover { color: var(--rv-ink); border-color: var(--rv-turq-ink); }
-    .subtab.active { color: var(--rv-ink); background: var(--rv-surface); border-color: var(--rv-turq-ink); }
+    .tabs { display: flex; gap: 1.25rem; }
+    @media (max-width: 760px) { .console-head { padding: 1rem 1rem 0; } }
 </style>

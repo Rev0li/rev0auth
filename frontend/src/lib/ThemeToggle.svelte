@@ -1,26 +1,38 @@
 <script lang="ts">
-    import { browser } from '$app/environment';
+    import { onMount } from 'svelte';
 
-    // inline : rendu dans le flux (navbar) au lieu du bouton flottant global
-    let { inline = false }: { inline?: boolean } = $props();
+    // floating : bouton posé en bas à gauche des pages sans barre
+    let { floating = false }: { floating?: boolean } = $props();
 
     let isDark = $state(false);
 
-    if (browser) {
+    // Choix partagé avec SongSurf : cookie `rv_theme` sur le domaine du portail
+    // (les sous-domaines ne partagent pas localStorage). Lu par app.html avant le rendu.
+    function sync() {
+        const saved = document.cookie.match(/(?:^|; )rv_theme=(dark|light)/)?.[1];
+        if (saved) document.documentElement.dataset.theme = saved;
         isDark = document.documentElement.dataset.theme === 'dark';
     }
+    onMount(sync);
 
     function toggle() {
         isDark = !isDark;
-        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-        localStorage.setItem('rev0auth_color_scheme', isDark ? 'dark' : 'light');
+        const theme = isDark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        const parent = location.hostname.replace(/^admin\./, '');
+        const shared = location.protocol === 'https:' ? `; Domain=${parent}; Secure` : '';
+        document.cookie = `rv_theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${shared}`;
     }
 </script>
 
+<!-- Changé entre-temps dans SongSurf ou un autre onglet -->
+<svelte:window onpageshow={sync} />
+<svelte:document onvisibilitychange={sync} />
+
 <button
-    class="theme-toggle"
-    class:floating={!inline}
-    class:inline
+    class="rv-icon-btn"
+    class:floating
+    type="button"
     onclick={toggle}
     title="Basculer le thème"
     aria-label="Basculer clair / sombre"
@@ -43,40 +55,6 @@
 </button>
 
 <style>
-    .theme-toggle {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        border: 1px solid var(--rv-line);
-        background: var(--rv-surface);
-        color: var(--rv-ink);
-        font-size: 1rem;
-        line-height: 1;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: none;
-        transition: background 0.15s, box-shadow 0.15s, transform 0.12s;
-        padding: 0;
-    }
-    .theme-toggle svg { width: 18px; height: 18px; }
-    .theme-toggle.inline svg { width: 16px; height: 16px; }
-    .theme-toggle.floating {
-        position: fixed;
-        bottom: 20px;
-        left: 20px;
-        z-index: 9999;
-    }
-    .theme-toggle.inline {
-        width: 30px;
-        height: 30px;
-        font-size: 0.875rem;
-        box-shadow: none;
-    }
-    .theme-toggle:hover {
-        background: var(--rv-panel);
-        box-shadow: var(--rv-shadow-gel);
-        transform: scale(1.08);
-    }
+    svg { width: 20px; height: 20px; }
+    .floating { position: fixed; bottom: 16px; left: 16px; z-index: 5; }
 </style>

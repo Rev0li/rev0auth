@@ -32,10 +32,10 @@ tailnet  ──► admin.rev0li.duckdns.org/japprends/…  → console (rôle ad
   puis retour à la console (`/?redirect=…`) et clé pour valider la session.
   La session est partagée par le domaine parent (AUTH-07).
 - **Durée** : la console reste ouverte 12 h, puis redemande la clé.
-- **Barre commune** (`lib/AppNav.svelte`) : même barre pour l'espace membre et
-  la console, avec la bascule « Mon espace | Console » (`lib/SpaceSwitch.svelte`,
-  admins seulement) au même endroit, le côté actif surligné, l'autre en lien.
-- **Cadre de la console** (`routes/japprends/+layout.svelte`) : barre + onglets
+- **Barre commune** (`lib/AppNav.svelte`) : même barre pour l'espace membre, la
+  console et SongSurf (AUTH-33). La console s'ouvre depuis le menu du compte,
+  visible par les admins seulement.
+- **Cadre de la console** (`routes/japprends/+layout.svelte`) : barre, puis onglets
   Membres, Invitations, Sécurité (ancres du dashboard) et Activité, avec ses
   sous-onglets SongSurf (fiches de goûts par membre, sur l'historique stocké
   dans la base du portail : lisible NAS éteint), Journal (connexions,

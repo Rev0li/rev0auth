@@ -48,26 +48,30 @@
     }
 </script>
 
-<main class="portal-bg">
-    <div class="portal-card">
+<svelte:head><title>Créer ton compte — rev0li</title></svelte:head>
 
-        <div class="portal-logo">
-            <span class="portal-brand">rev0auth</span>
-            <span class="portal-tagline">Créer un compte</span>
+<main class="portal-bg">
+    <div class="rv-win window">
+        <div class="rv-win-bar">
+            <span class="rv-gels"><i class="rv-gel"></i><i class="rv-gel rose"></i><i class="rv-gel ocre"></i></span>
+            <span class="rv-win-title"><span>bienvenue</span></span>
         </div>
+        <div class="body">
+        <h1>Créer ton compte</h1>
 
         {#if data.invalid}
             <div class="invite-error">
                 <p>Ce lien d'inscription n'est plus valide.</p>
                 <p>Contacte un admin pour en obtenir un nouveau.</p>
-                <a href="/" class="back-link">← Retour à la connexion</a>
+                <a href="/" class="rv-ulink back-link">← Retour à la connexion</a>
             </div>
         {:else}
-            <p class="warn-pseudo">⚠ Ton pseudo est définitif — il ne pourra jamais être modifié.</p>
+            <p class="rv-msg warning">Ton pseudo est définitif, choisis-le bien.</p>
 
             <div class="field">
                 <label for="pseudo">Pseudo *</label>
                 <input
+                    class="rv-field"
                     id="pseudo"
                     type="text"
                     bind:value={pseudo}
@@ -80,6 +84,7 @@
             <div class="field">
                 <label for="password">Mot de passe *</label>
                 <input
+                    class="rv-field"
                     id="password"
                     type="password"
                     bind:value={password}
@@ -92,6 +97,7 @@
             <div class="field">
                 <label for="confirm">Confirmer le mot de passe *</label>
                 <input
+                    class="rv-field"
                     id="confirm"
                     type="password"
                     bind:value={confirm}
@@ -122,85 +128,25 @@
                 {/if}
             </div>
 
-            {#if error}<p class="chip-error">{error}</p>{/if}
+            {#if error}<p class="rv-msg error" role="alert">{error}</p>{/if}
 
-            <button class="btn-primary" type="button" disabled={loading} onclick={submit}>
+            <button class="rv-pill gel block" type="button" disabled={loading} onclick={submit}>
                 {loading ? '…' : 'Créer mon compte'}
             </button>
 
-            <a href="/" class="back-link">← Déjà un compte ? Se connecter</a>
+            <a href="/" class="rv-ulink back-link">← Déjà un compte ? Se connecter</a>
         {/if}
-
+        </div>
     </div>
 </main>
 
 <style>
-    .portal-bg {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-    }
-
-    .portal-card {
-        width: 100%;
-        max-width: 480px;
-        background: var(--rv-surface);
-        border: 1px solid var(--rv-line);
-        border-radius: var(--rv-radius-sm);
-        padding: 2rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-
-    .portal-logo { text-align: center; margin-bottom: 0.25rem; }
-    .portal-brand {
-        display: block;
-        font-size: 1.5rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--rv-ink);
-    }
-    .portal-tagline {
-        display: block;
-        font-size: 0.85rem;
-        color: var(--rv-muted);
-        margin-top: 2px;
-    }
-
-    .warn-pseudo {
-        font-size: 0.82rem;
-        color: var(--rv-warning-ink);
-        background: var(--rv-warning-soft);
-        padding: 8px 12px;
-        border-radius: var(--rv-radius-sm);
-        margin: 0;
-    }
-
-    .field {
-        display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-    }
-    .field label {
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: var(--rv-ink);
-    }
-    .field input {
-        width: 100%;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid var(--rv-line);
-        border-radius: var(--rv-radius-sm);
-        background: var(--rv-bg);
-        color: var(--rv-ink);
-        font-size: 0.875rem;
-        outline: none;
-        box-sizing: border-box;
-    }
-    .field input:focus { border-color: var(--rv-turq-ink); }
+    .portal-bg { min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .window { width: 100%; max-width: 480px; }
+    .body { padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+    .field { margin: 0; }
+    .field label { font-size: 0.9375rem; }
 
     .avatar-section { display: flex; flex-direction: column; gap: 0.5rem; }
     .avatar-label {
@@ -237,45 +183,7 @@
         box-shadow: 0 0 0 2px var(--rv-turq-ink);
     }
 
-    .chip-error {
-        font-size: 0.83rem;
-        color: hsl(0 72% 51%);
-        background: hsl(0 72% 51% / 0.1);
-        padding: 6px 10px;
-        border-radius: var(--rv-radius-sm);
-        margin: 0;
-    }
-
-    .btn-primary {
-        width: 100%;
-        padding: 0.6rem 1rem;
-        background: var(--rv-turq);
-        color: var(--rv-on-accent);
-        border: none;
-        border-radius: var(--rv-radius-sm);
-        font-size: 0.9rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: opacity 0.15s;
-    }
-    .btn-primary:disabled { opacity: 0.6; cursor: default; }
-    .btn-primary:not(:disabled):hover { opacity: 0.9; }
-
-    .back-link {
-        text-align: center;
-        font-size: 0.83rem;
-        color: var(--rv-muted);
-        text-decoration: none;
-    }
-    .back-link:hover { color: var(--rv-ink); }
-
-    .invite-error {
-        text-align: center;
-        color: var(--rv-muted);
-        font-size: 0.9rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
+    .back-link { align-self: center; font-size: 0.875rem; }
+    .invite-error { display: flex; flex-direction: column; gap: 0.75rem; color: var(--rv-muted); }
     .invite-error p { margin: 0; }
 </style>

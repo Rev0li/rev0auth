@@ -175,7 +175,7 @@
         {#if pending.length}
             <span class="sub">· {pending.length} invitation{pending.length > 1 ? 's' : ''} en attente</span>
         {/if}
-        <button class="btn-primary" onclick={() => { inviteOpen = !inviteOpen; inviteMsg = ''; }}>
+        <button class="rv-pill sm invite-btn" onclick={() => { inviteOpen = !inviteOpen; inviteMsg = ''; }}>
             {inviteOpen ? 'Annuler' : '+ Inviter quelqu’un'}
         </button>
     </header>
@@ -185,8 +185,8 @@
             <label for="invite-note">Pour qui ? <span class="hint">(facultatif, juste pour t’en souvenir)</span></label>
             <div class="row">
                 <!-- svelte-ignore a11y_autofocus -->
-                <input id="invite-note" bind:value={inviteNote} placeholder="ex : Alice" maxlength="80" autocomplete="off" autofocus />
-                <button class="btn-primary" type="submit" disabled={inviteBusy}>
+                <input class="rv-field" id="invite-note" bind:value={inviteNote} placeholder="ex : Alice" maxlength="80" autocomplete="off" autofocus />
+                <button class="rv-pill sm solid" type="submit" disabled={inviteBusy}>
                     {inviteBusy ? '…' : 'Créer le lien'}
                 </button>
             </div>
@@ -210,7 +210,7 @@
                 <span class="pseudo">{inv.note || 'Invitation'}</span>
                 <span class="role pending">en attente</span>
                 <span class="meta">{left(inv)}</span>
-                <button class="btn-copy" onclick={() => copyLink(inv)}>
+                <button class="rv-pill sm block copy" onclick={() => copyLink(inv)}>
                     {copied === inv.id ? '✓ Copié' : 'Copier le lien'}
                 </button>
                 <button class="btn-link" disabled={busyInvite[inv.id]} onclick={() => removeInvite(inv)}>
@@ -245,12 +245,12 @@
             {#if selected.pseudo === me}
                 <p class="meta">C’est toi : ton rôle ne se change pas d’ici.</p>
             {:else}
-                <div class="segmented" role="radiogroup" aria-label="Rôle de {selected.pseudo}">
+                <div class="rv-seg" role="radiogroup" aria-label="Rôle de {selected.pseudo}">
                     {#each ROLE_CHOICES as c (c.id)}
                         {@const on = (confirmAdmin ? 'admin' : selected.role) === c.id}
                         <button
                             type="button" role="radio" aria-checked={on}
-                            class:on disabled={roleBusy}
+                            disabled={roleBusy}
                             onclick={() => pickRole(c.id)}
                         >{c.label}</button>
                     {/each}
@@ -263,10 +263,10 @@
                             <li>La console lui reste fermée tant que tu ne lui as pas enregistré une clé de sécurité (code à générer sur le serveur).</li>
                         </ul>
                         <div class="row">
-                            <button class="btn-primary" disabled={roleBusy} onclick={() => setRole('admin')}>
+                            <button class="rv-pill sm solid" disabled={roleBusy} onclick={() => setRole('admin')}>
                                 {roleBusy ? '…' : `Oui, ${selected.pseudo} devient admin`}
                             </button>
-                            <button class="btn" onclick={() => { confirmAdmin = false; }}>Annuler</button>
+                            <button class="rv-pill sm" onclick={() => { confirmAdmin = false; }}>Annuler</button>
                         </div>
                     </div>
                 {/if}
@@ -281,12 +281,12 @@
             <h4>Mot de passe</h4>
             {#if pwdOpen}
                 <form class="row" onsubmit={(e) => { e.preventDefault(); resetPassword(); }}>
-                    <input type="password" bind:value={newPwd} placeholder="Nouveau mot de passe" autocomplete="new-password" />
-                    <button class="btn-primary" type="submit" disabled={pwdBusy || !newPwd}>{pwdBusy ? '…' : 'Valider'}</button>
-                    <button class="btn" type="button" onclick={() => { pwdOpen = false; newPwd = ''; }}>Annuler</button>
+                    <input class="rv-field" type="password" bind:value={newPwd} placeholder="Nouveau mot de passe" autocomplete="new-password" />
+                    <button class="rv-pill sm solid" type="submit" disabled={pwdBusy || !newPwd}>{pwdBusy ? '…' : 'Valider'}</button>
+                    <button class="rv-pill sm" type="button" onclick={() => { pwdOpen = false; newPwd = ''; }}>Annuler</button>
                 </form>
             {:else}
-                <button class="btn" onclick={() => { pwdOpen = true; pwdMsg = ''; }}>Réinitialiser le mot de passe</button>
+                <button class="rv-pill sm" onclick={() => { pwdOpen = true; pwdMsg = ''; }}>Réinitialiser le mot de passe</button>
             {/if}
             {#if pwdMsg}<p class="feedback" role="status">{pwdMsg}</p>{/if}
         </section>
@@ -296,10 +296,10 @@
                 {#if confirmDelete}
                     <p>Supprimer <strong>{selected.pseudo}</strong> et toutes ses données ? C’est définitif.</p>
                     <div class="row">
-                        <button class="btn danger" disabled={deleteBusy} onclick={deleteMember}>
+                        <button class="rv-pill sm danger" disabled={deleteBusy} onclick={deleteMember}>
                             {deleteBusy ? '…' : `Oui, supprimer ${selected.pseudo}`}
                         </button>
-                        <button class="btn" onclick={() => { confirmDelete = false; }}>Non, garder</button>
+                        <button class="rv-pill sm" onclick={() => { confirmDelete = false; }}>Non, garder</button>
                     </div>
                 {:else}
                     <button class="btn-link danger" onclick={() => { confirmDelete = true; }}>Supprimer le compte</button>
@@ -322,22 +322,9 @@
         font-size: 0.75rem; font-weight: 500; padding: 1px 7px;
         color: var(--rv-muted);
     }
-    .tab-header .btn-primary { margin-left: auto; }
+    .invite-btn { margin-left: auto; }
+    .copy { margin-top: 0.5rem; }
 
-    .btn-primary {
-        background: var(--rv-turq); color: var(--rv-on-accent);
-        border: none; border-radius: var(--rv-radius-sm); padding: 8px 16px;
-        font: 500 0.875rem/1 var(--rv-font-sans); cursor: pointer; white-space: nowrap;
-    }
-    .btn-primary:hover { box-shadow: var(--rv-shadow-gel); }
-    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn {
-        font: 500 0.8125rem/1 var(--rv-font-sans); border: 1px solid var(--rv-line);
-        background: var(--rv-surface); border-radius: var(--rv-radius-sm);
-        padding: 7px 12px; cursor: pointer; color: var(--rv-ink); white-space: nowrap;
-    }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn.danger { background: var(--rv-danger-soft); border-color: var(--rv-danger); color: var(--rv-danger-ink); }
     .btn-link {
         background: none; border: none; padding: 2px 4px; cursor: pointer;
         font: 400 0.8125rem/1.2 var(--rv-font-sans); color: var(--rv-muted);
@@ -368,7 +355,7 @@
     .card {
         display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
         padding: 1.25rem 0.75rem 1rem;
-        border: 1px solid var(--rv-line); border-radius: var(--rv-radius-sm);
+        border: 1px solid var(--rv-line); border-radius: var(--rv-radius-window);
         background: var(--rv-surface); color: var(--rv-ink);
         font: inherit; text-align: center;
     }
@@ -397,14 +384,6 @@
     .role.pending { background: transparent; border: 1px dashed var(--rv-line); }
     .meta { font-size: 0.75rem; color: var(--rv-muted); }
 
-    .btn-copy {
-        margin-top: 0.5rem; width: 100%;
-        background: var(--rv-turq); color: var(--rv-on-accent);
-        border: none; border-radius: var(--rv-radius-sm); padding: 7px 10px;
-        font: 500 0.8125rem/1 var(--rv-font-sans); cursor: pointer;
-    }
-    .btn-copy:hover { box-shadow: var(--rv-shadow-gel); }
-
     .expired { margin: 0; font-size: 0.8125rem; color: var(--rv-muted); text-align: center; }
 
     /* ── Fiche ── */
@@ -430,21 +409,6 @@
     }
     .sheet .row { width: 100%; }
     .sheet section.spaced { margin-top: 1.5rem; }
-
-    /* Choix du rôle : trois boutons collés, celui en cours plein */
-    .segmented {
-        display: inline-flex; border: 1px solid var(--rv-line);
-        border-radius: var(--rv-radius-sm); overflow: hidden;
-    }
-    .segmented button {
-        font: 500 0.875rem/1 var(--rv-font-sans); padding: 9px 16px;
-        background: var(--rv-surface); color: var(--rv-ink);
-        border: none; border-right: 1px solid var(--rv-line); cursor: pointer;
-    }
-    .segmented button:last-child { border-right: none; }
-    .segmented button:hover:not(.on) { background: var(--rv-panel); }
-    .segmented button.on { background: var(--rv-turq); color: var(--rv-on-accent); }
-    .segmented button:disabled { cursor: wait; }
 
     .confirm-box {
         width: 100%; padding: 0.875rem 1rem;

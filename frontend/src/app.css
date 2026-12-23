@@ -1,13 +1,11 @@
-/* ===== MyCss rv-tokens v1 (CDN, version figée) =====
-   Seule source des couleurs, polices, rayons et ombres du portail : les
-   composants n'utilisent que des tokens --rv-*. SongSurf, une fois intégré au
-   portail, reprendra les mêmes composants sans couche de traduction.
-   Thème : clair par défaut, sombre via data-theme="dark" sur <html> (posé par
-   app.html avant le rendu, basculé par ThemeToggle). */
-@import url('https://cdn.jsdelivr.net/gh/Rev0li/MyCss@v1.0.0/dist/rv-tokens.css');
+/* Les couleurs, polices, formes et composants (.rv-*) viennent de MyCss, chargé
+   par app.html. Ici : seulement les réglages propres au portail. Un composant
+   qui manque s'ajoute dans MyCss, pas ici. */
 
 /* ===== Reset ===== */
 *, *::before, *::after { box-sizing: border-box; }
+/* Place de l'ascenseur toujours réservée, comme dans SongSurf : la barre ne bouge pas en passant de l'un à l'autre */
+html { scrollbar-gutter: stable; }
 button { color: inherit; }
 body {
     font-family: var(--rv-font-sans);
@@ -20,18 +18,9 @@ body {
     margin: 0;
 }
 
-/* ===== Card ===== */
-.card {
-    background: var(--rv-surface);
-    border: 1px solid var(--rv-line);
-    border-radius: var(--rv-radius-window);
-    box-shadow: none;
-}
-
 /* ===== Forms ===== */
-input:not([type="file"]),
-textarea,
-select {
+/* :where = priorité nulle : une classe (.rv-field) l'emporte toujours */
+:where(input:not([type="file"]), textarea, select) {
     width: 100%;
     border: 1px solid var(--rv-line);
     border-radius: var(--rv-radius-sm);
@@ -43,14 +32,11 @@ select {
     outline: none;
     transition: border-color 0.15s, box-shadow 0.15s;
 }
-input:not([type="file"]):focus,
-textarea:focus,
-select:focus {
+:where(input:not([type="file"]), textarea, select):where(:focus) {
     border-color: var(--rv-turq-ink);
     box-shadow: 0 0 0 3px var(--rv-turq-soft);
     background: var(--rv-surface);
 }
-textarea { min-height: 80px; resize: vertical; }
 select { cursor: pointer; }
 input[type="file"] { font-size: 0.875rem; margin: 6px 0; }
 label {
@@ -61,129 +47,22 @@ label {
 }
 .field { margin-bottom: 14px; }
 
-/* ===== Buttons ===== */
-.btn-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 40px;
-    padding: 0 22px;
-    font: 600 0.9375rem/1 var(--rv-font-sans);
-    color: var(--rv-on-accent);
-    background: var(--rv-turq);
-    border: 1px solid transparent;
-    border-radius: var(--rv-radius-control);
-    cursor: pointer;
-    white-space: nowrap;
-    text-decoration: none;
-    transition: background 0.15s, box-shadow 0.15s, transform 0.12s;
-    box-shadow: none;
-}
-.btn-primary:hover {
-    background: var(--rv-turq);
-    box-shadow: var(--rv-shadow-gel);
-    transform: scale(1.02);
-}
-.btn-primary:active { transform: scale(0.98); }
-.btn-primary:disabled { opacity: 0.45; pointer-events: none; }
-
-.btn-full {
-    width: 100%;
-    height: 40px;
-    border: none;
-    border-radius: var(--rv-radius-control);
-    font: 600 0.9375rem/1 var(--rv-font-sans);
-    cursor: pointer;
-    transition: background 0.15s, box-shadow 0.15s;
-}
-
-.btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 32px;
-    padding: 0 14px;
-    font: 500 0.8125rem/1 var(--rv-font-sans);
-    color: var(--rv-ink);
-    background: var(--rv-surface);
-    border: 1px solid var(--rv-line);
-    border-radius: var(--rv-radius-control);
-    cursor: pointer;
-    white-space: nowrap;
-    text-decoration: none;
-    transition: background 0.15s, box-shadow 0.12s;
-}
-.btn-secondary:hover {
-    background: var(--rv-panel);
-    box-shadow: none;
-}
-.btn-secondary.grant   { color: var(--rv-success-ink);     border-color: var(--rv-success); }
-.btn-secondary.revoke  { color: var(--rv-danger-ink);  border-color: var(--rv-danger); }
-
-/* ===== State chips ===== */
-.chip-ok {
-    display: block;
-    background: var(--rv-success-soft);
-    border: 1px solid var(--rv-success);
-    color: var(--rv-success-ink);
-    border-radius: var(--rv-radius-sm);
-    padding: 6px 10px;
-}
-.chip-error {
-    display: block;
-    background: var(--rv-danger-soft);
-    border: 1px solid var(--rv-danger);
-    color: var(--rv-danger-ink);
-    border-radius: var(--rv-radius-sm);
-    padding: 6px 10px;
-}
-
-/* Form feedback — hidden by default */
-.result {
-    margin-top: 10px;
-    font-size: 0.875rem;
-    display: none;
-}
-
 /* ===== Typography helpers ===== */
 .meta { color: var(--rv-muted); font-size: 0.875rem; }
 
-/* ===== Nav link ===== */
-.link {
-    display: block;
-    margin-top: 18px;
-    text-align: center;
-    text-decoration: none;
-    font-size: 0.875rem;
-    color: var(--rv-muted);
-    font-weight: 500;
-    transition: color 0.15s;
-}
-.link:hover { color: var(--rv-ink); }
-
-/* ── Transitions entre pages (AUTH-29) ─────────────────────────────────────
-   Même site : transition native (onNavigate dans routes/+layout.svelte). La
-   barre du haut et la pastille « Mon espace | Console » ont leur propre nom :
-   la barre reste en place, la pastille glisse, seul le contenu se fond.
-   Autre site (portail public ↔ nom de la console) : la page s'efface au
-   départ (html.page-leaving, posé par SpaceSwitch) et le contenu apparaît en
-   fondu au premier chargement (html sans .navigated). */
-.navbar { view-transition-name: navbar; }
+/* ── Transitions entre pages (AUTH-29, AUTH-33) ────────────────────────────
+   Même site : transition native (onNavigate dans routes/+layout.svelte), la barre
+   reste en place, seul le contenu se fond. Autre adresse (SongSurf, console) : la
+   page s'efface au départ (html.page-leaving, posé par AppNav) et le contenu
+   apparaît en fondu au premier chargement (html sans .navigated). */
+.rv-nav { view-transition-name: navbar; }
 
 @media (prefers-reduced-motion: no-preference) {
     ::view-transition-old(root),
     ::view-transition-new(root) { animation-duration: 0.22s; }
-    ::view-transition-group(space-thumb) { animation-duration: 0.28s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 
-    @keyframes page-in {
-        from { opacity: 0; transform: translateY(8px); }
-        to   { opacity: 1; transform: none; }
-    }
-    html:not(.navigated) .navbar ~ * { animation: page-in 0.3s ease-out both; }
+    @keyframes page-in { from { opacity: 0; } }
+    html:not(.navigated) .rv-nav ~ * { animation: page-in 0.25s ease-out; }
 
-    html.page-leaving .navbar ~ * {
-        opacity: 0; transform: translateY(-6px);
-        transition: opacity 0.2s ease-in, transform 0.2s ease-in;
-    }
+    html.page-leaving .rv-nav ~ * { opacity: 0; transition: opacity 0.18s ease-in; }
 }

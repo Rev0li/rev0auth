@@ -85,58 +85,60 @@
 </script>
 
 <svelte:head>
-    <title>Console admin — rev0auth</title>
+    <title>Console — rev0li</title>
 </svelte:head>
 
 <main class="admin-bg">
-    <div class="card">
-        <div class="brand">
-            <span class="brand-badge">rev0auth admin</span>
+    <div class="rv-win window">
+        <div class="rv-win-bar">
+            <span class="rv-gels"><i class="rv-gel"></i><i class="rv-gel rose"></i><i class="rv-gel ocre"></i></span>
+            <span class="rv-win-title"><span>console.app</span></span>
         </div>
-
-        <h1>Console admin</h1>
+        <div class="body">
+        <h1>Console</h1>
 
         {#if mode === 'signin'}
             <p class="hint">Touche ta clé de sécurité, puis entre son code PIN.</p>
-            <button class="btn" type="button" onclick={() => useKey()} disabled={loading}>
+            <button class="rv-pill gel block" type="button" onclick={() => useKey()} disabled={loading}>
                 {loading ? 'En attente de la clé…' : 'Se connecter avec ma clé'}
             </button>
-            <a class="text-btn" href={data.portalLogin}>Se connecter avec mon mot de passe</a>
+            <a class="rv-ulink text-btn" href={data.portalLogin}>Se connecter avec mon mot de passe</a>
         {:else if mode === 'key'}
             <p class="hint">Connecté en tant que <strong>{data.pseudo}</strong></p>
             <p class="hint">Branche ta clé de sécurité, puis touche-la quand elle clignote.</p>
-            <button class="btn" type="button" onclick={() => useKey()} disabled={loading}>
+            <button class="rv-pill gel block" type="button" onclick={() => useKey()} disabled={loading}>
                 {loading ? 'En attente de la clé…' : 'Utiliser ma clé'}
             </button>
-            <button class="text-btn" type="button" onclick={() => { mode = 'setup'; error = ''; }}>
+            <button class="rv-ulink text-btn" type="button" onclick={() => { mode = 'setup'; error = ''; }}>
                 Clé perdue ? Utiliser un code d'installation
             </button>
         {:else}
             <p class="hint">Connecté en tant que <strong>{data.pseudo}</strong></p>
             <form class="fields" onsubmit={registerKey}>
                 <p class="hint">Entre le code d'installation généré sur le serveur, puis touche ta nouvelle clé.</p>
-                <input class="field" type="text" placeholder="Code d'installation" autocomplete="one-time-code"
+                <input class="rv-field" type="text" placeholder="Code d'installation" autocomplete="one-time-code"
                        aria-label="Code d'installation" bind:value={code} />
-                <input class="field" type="text" placeholder="Nom de la clé (ex. YubiKey 5)" maxlength="60"
+                <input class="rv-field" type="text" placeholder="Nom de la clé (ex. YubiKey 5)" maxlength="60"
                        aria-label="Nom de la clé" bind:value={keyName} />
-                <button class="btn" type="submit" disabled={loading}>
+                <button class="rv-pill gel block" type="submit" disabled={loading}>
                     {loading ? 'En attente de la clé…' : 'Enregistrer ma clé'}
                 </button>
             </form>
             {#if data.hasKeys}
-                <button class="text-btn" type="button" onclick={() => { mode = 'key'; error = ''; }}>
+                <button class="rv-ulink text-btn" type="button" onclick={() => { mode = 'key'; error = ''; }}>
                     J'ai ma clé
                 </button>
             {/if}
         {/if}
 
         {#if error}
-            <p class="chip-error" role="alert">{error}</p>
+            <p class="rv-msg error" role="alert">{error}</p>
         {/if}
 
         {#if mode !== 'signin'}
-            <button class="text-btn" type="button" onclick={logout}>Se déconnecter</button>
+            <button class="rv-ulink text-btn" type="button" onclick={logout}>Se déconnecter</button>
         {/if}
+        </div>
     </div>
 </main>
 
@@ -149,84 +151,10 @@
         padding: 1.5rem;
     }
 
-    .card {
-        width: 100%;
-        max-width: 360px;
-        background: var(--rv-surface);
-        border: 1px solid var(--rv-line);
-        border-radius: var(--rv-radius-window);
-        padding: 2rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1.25rem;
-        text-align: center;
-    }
-
-    .brand-badge {
-        display: inline-block;
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        background: var(--rv-panel);
-        color: var(--rv-muted);
-        padding: 3px 10px;
-        border-radius: 999px;
-    }
-
-    h1 {
-        font-size: 1.25rem;
-        font-weight: 700;
-        margin: 0;
-        color: var(--rv-ink);
-    }
-
-    .fields {
-        display: flex;
-        flex-direction: column;
-        gap: 0.625rem;
-    }
-
-    .field {
-        width: 100%;
-        padding: 0.6rem 0.75rem;
-        background: var(--rv-bg);
-        color: var(--rv-ink);
-        border: 1px solid var(--rv-line);
-        border-radius: var(--rv-radius-sm);
-        font-size: 0.875rem;
-    }
-    .field:focus { outline: none; border-color: var(--rv-turq-ink); }
-
-    .btn {
-        width: 100%;
-        padding: 0.6rem 1rem;
-        background: var(--rv-turq);
-        color: var(--rv-on-accent);
-        border: none;
-        border-radius: var(--rv-radius-sm);
-        font-size: 0.875rem;
-        font-weight: 600;
-        cursor: pointer;
-    }
-    .btn:hover:not(:disabled) { opacity: 0.9; }
-    .btn:disabled { opacity: 0.6; cursor: default; }
-
-    .hint {
-        margin: 0;
-        font-size: 0.875rem;
-        color: var(--rv-muted);
-    }
-
-    .text-btn {
-        background: none;
-        border: none;
-        padding: 0;
-        font-size: 0.8125rem;
-        color: var(--rv-muted);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-        cursor: pointer;
-    }
-    .text-btn:hover { color: var(--rv-ink); }
+    .window { width: 100%; max-width: 380px; }
+    .body { padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem; text-align: center; }
+    h1 { margin: 0; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .fields { display: flex; flex-direction: column; gap: 0.75rem; }
+    .hint { margin: 0; font-size: 0.9375rem; color: var(--rv-muted); }
+    .text-btn { padding: 0; border: 0; background: none; font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
 </style>
