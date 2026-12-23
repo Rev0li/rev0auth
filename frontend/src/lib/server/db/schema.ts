@@ -1,4 +1,4 @@
-import { pgTable, text, bigint, bigserial, timestamp, customType, index } from 'drizzle-orm/pg-core';
+import { pgTable, text, bigint, bigserial, timestamp, customType, index, uniqueIndex } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { ba_users } from './auth-schema.js';
 
@@ -74,6 +74,18 @@ export const userAvatars = pgTable('user_avatars', {
     sizeBytes: bigint('size_bytes', { mode: 'number' }),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
+
+// ─── media_requests ──────────────────────────────────────────────────────────
+// Films et séries demandés par les membres (AUTH-38). doneAt = ajouté dans
+// Jellyfin. Un titre n'est en attente qu'une fois, majuscules ignorées.
+
+export const mediaRequests = pgTable('media_requests', {
+    id:        bigserial('id', { mode: 'number' }).primaryKey(),
+    title:     text('title').notNull(),
+    userId:    text('user_id').references(() => ba_users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    doneAt:    timestamp('done_at'),
+}, (t) => [uniqueIndex('media_requests_open_title_idx').on(sql`lower(${t.title})`).where(sql`${t.doneAt} IS NULL`)]);
 
 // ─── admin_passkeys ──────────────────────────────────────────────────────────
 // Clés de sécurité (WebAuthn) exigées pour entrer dans la console admin,

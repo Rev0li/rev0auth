@@ -71,6 +71,8 @@ const MATRIX: Record<string, Entry> = {
     '/members/avatar DELETE':          { level: 'member' },
     '/members/avatar/[pseudo] GET':    { level: 'member' },
     '/members/account DELETE':         { level: 'member' },
+    '/members/requests POST':          { level: 'member', body: { title: 'Dune' } },
+    '/members/requests/[id] DELETE':   { level: 'member' },
     // Rôle admin, clé pas encore validée (entrée dans la console)
     '/japprends/login load':                     { level: 'consoleEntry' },
     '/japprends/passkey/signin-options POST':    { level: 'public' }, // la clé fait le contrôle
@@ -94,6 +96,8 @@ const MATRIX: Record<string, Entry> = {
     '/japprends/users/[pseudo] DELETE':          { level: 'admin' },
     '/japprends/users/[pseudo]/password POST':   { level: 'admin' },
     '/japprends/users/[pseudo]/password DELETE': { level: 'admin' },
+    '/japprends/requests/[id] PUT':             { level: 'admin' },
+    '/japprends/requests/[id] DELETE':          { level: 'admin' },
     '/japprends/invites GET':                    { level: 'admin' },
     '/japprends/invites POST':                   { level: 'admin' },
     '/japprends/invites/[id] DELETE':            { level: 'admin' },

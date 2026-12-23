@@ -4,6 +4,7 @@ import { desc, isNull } from 'drizzle-orm';
 import { db } from '$lib/server/db/index.js';
 import { invites } from '$lib/server/db/schema.js';
 import { listUsers, adminView } from '$lib/server/users.js';
+import { adminRequests } from '$lib/server/requests.js';
 import { portalUrl } from '$lib/server/console-host.js';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -17,6 +18,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     return {
         users:   (await listUsers()).map(adminView),
         invites: open,
+        requests: await adminRequests(),
         // Liens d'invitation et avatars sur le portail public, pas sur le nom de la console
         signupUrl:  portalUrl('/signup'),
         avatarBase: portalUrl('/members/avatar/'),
