@@ -86,7 +86,6 @@ const MATRIX: Record<string, Entry> = {
     '/japprends load':                           { level: 'admin' },
     '/japprends/dashboard load':                 { level: 'admin' },
     '/japprends/audit load':                     { level: 'admin' },
-    '/japprends/audit/data GET':                 { level: 'admin' },
     '/japprends/songsurf-activity load':         { level: 'admin' },
     '/japprends/songsurf-journal load':          { level: 'admin' },
     '/japprends/songsurf-activity/import POST':  { level: 'admin' },

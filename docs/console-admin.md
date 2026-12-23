@@ -38,8 +38,9 @@ tailnet  ──► admin.rev0li.duckdns.org/japprends/…  → console (rôle ad
 - **Cadre de la console** (`routes/japprends/+layout.svelte`) : barre, puis onglets
   Membres, Invitations, Sécurité (ancres du dashboard) et Activité, avec ses
   sous-onglets SongSurf (fiches de goûts par membre, sur l'historique stocké
-  dans la base du portail : lisible NAS éteint), Journal (connexions,
-  évènements techniques, qui est en ligne). Logs des conteneurs : AUTH-17. Absent de la page d'entrée. Plus de test de joignabilité : le
+  dans la base du portail : lisible NAS éteint), Journal (qui est
+  en ligne, échecs et exports de SongSurf), Actions (ce qui a été fait
+  dans la console, et par qui). Logs des conteneurs : AUTH-17. Absent de la page d'entrée. Plus de test de joignabilité : le
   navigateur bloque les requêtes d'une page publique vers une adresse
   Tailscale (Local Network Access), le test disait toujours « hors tailnet ».
   Hors réseau privé, le lien Console échoue simplement (connexion coupée).

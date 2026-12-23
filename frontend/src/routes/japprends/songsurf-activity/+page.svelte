@@ -71,12 +71,12 @@
         <p class="empty">Aucun téléchargement pour le moment.</p>
     {:else}
         <!-- Choix du membre -->
-        <div class="chips" role="tablist" aria-label="Membre">
-            <button class="chip" class:on={selected === ''} role="tab" aria-selected={selected === ''} onclick={() => choose('')}>
+        <div class="chips" role="group" aria-label="Membre">
+            <button class="rv-key chip" type="button" aria-pressed={selected === ''} onclick={() => choose('')}>
                 Tout le monde <span class="chip-n">{data.all.titles}</span>
             </button>
             {#each data.members as m (m.pseudo)}
-                <button class="chip" class:on={selected === m.pseudo} role="tab" aria-selected={selected === m.pseudo} onclick={() => choose(m.pseudo ?? '')}>
+                <button class="rv-key chip" type="button" aria-pressed={selected === m.pseudo} onclick={() => choose(m.pseudo ?? '')}>
                     <img class="chip-av" src="/members/avatar/{m.pseudo}" alt=""
                         onerror={(e) => (e.currentTarget as HTMLImageElement).style.display = 'none'} />
                     {m.pseudo} <span class="chip-n">{m.titles}</span>
@@ -119,7 +119,7 @@
         <section>
             <div class="artists-head">
                 <h2>{profile.pseudo ? 'Ses artistes' : 'Artistes'}</h2>
-                <input class="filter" type="search" placeholder="Chercher un artiste…" bind:value={filter} />
+                <input class="rv-field filter" type="search" aria-label="Chercher un artiste" placeholder="Chercher un artiste…" bind:value={filter} />
             </div>
 
             {#if shown.length === 0}
@@ -151,7 +151,7 @@
                     {/each}
                 </ol>
                 {#if !showAll && !filter.trim() && matching.length > FIRST}
-                    <button class="more" onclick={() => (showAll = true)}>Voir les {matching.length} artistes</button>
+                    <button class="rv-pill sm more" onclick={() => (showAll = true)}>Voir les {matching.length} artistes</button>
                 {/if}
             {/if}
         </section>
@@ -169,7 +169,7 @@
             {/if}
         </p>
         {#if data.canImport}
-            <button class="import" onclick={importHistory} disabled={importing}>
+            <button class="rv-pill sm" onclick={importHistory} disabled={importing}>
                 {importing ? 'Import en cours…' : 'Reprendre l\'ancien historique de SongSurf'}
             </button>
             {#if importMsg}<p class="import-msg" class:ok={importOk}>{importMsg}</p>{/if}
@@ -178,7 +178,7 @@
 </main>
 
 <style>
-    .taste { max-width: 1000px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+    .taste { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
 
     .empty { color: var(--rv-muted); padding: 2rem; text-align: center; }
 
@@ -186,31 +186,20 @@
     .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
     .chip {
         display: inline-flex; align-items: center; gap: 6px;
-        height: 34px; padding: 0 12px 0 10px;
-        border: 1px solid var(--rv-line); border-radius: 999px;
-        background: var(--rv-surface); color: var(--rv-ink);
-        font: 600 .8125rem/1 var(--rv-font-sans); cursor: pointer;
-        transition: border-color .15s, transform .15s;
+        min-height: 44px; padding: 0 14px; border-radius: var(--rv-radius-md);
+        font: 600 .875rem/1 var(--rv-font-sans);
     }
-    .chip:hover { border-color: var(--rv-turq-ink); transform: translateY(-1px); }
-    .chip.on { border-color: var(--rv-turq-ink); box-shadow: 0 0 0 1px var(--rv-turq-ink); background: var(--rv-panel); }
+    .chip[aria-pressed='true'] { background: var(--rv-turq-soft); }
     .chip-av { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
     .chip-n { font-weight: 500; color: var(--rv-muted); font-variant-numeric: tabular-nums; }
 
     /* ── En-tête ── */
-    .head { margin-bottom: 1.25rem; }
-    h1 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -.01em; }
+    .head { margin-bottom: 2.5rem; }
+    h1 { margin: 0; font-size: 2.25rem; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }
     .stats { margin: .25rem 0 0; color: var(--rv-muted); font-size: .875rem; }
 
-    section {
-        background: var(--rv-surface); border: 1px solid var(--rv-line);
-        border-radius: var(--rv-radius-window); padding: 1rem 1.25rem 1.25rem;
-        margin-bottom: 1rem;
-    }
-    h2 {
-        margin: 0 0 .875rem; font-size: .8125rem; font-weight: 700;
-        text-transform: uppercase; letter-spacing: .06em; color: var(--rv-muted);
-    }
+    section { margin-bottom: 3rem; }
+    h2 { margin: 0 0 1rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; }
 
     /* ── Derniers albums ── */
     .albums { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .75rem; }
@@ -233,7 +222,7 @@
     /* ── Artistes ── */
     .artists-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
     .artists-head h2 { margin: 0; }
-    .filter { max-width: 240px; height: 32px; font-size: .8125rem; }
+    .filter { max-width: 280px; }
 
     .artists { list-style: none; margin: 0; padding: 0; }
     .artists > li + li { border-top: 1px solid var(--rv-line); }
@@ -261,12 +250,8 @@
     .al-meta { color: var(--rv-muted); font-size: .75rem; white-space: nowrap; }
 
     .more {
-        display: block; margin: .75rem auto 0; height: 32px; padding: 0 14px;
-        border: 1px solid var(--rv-line); border-radius: 999px;
-        background: transparent; color: var(--rv-ink);
-        font: 500 .8125rem/1 var(--rv-font-sans); cursor: pointer;
+        margin-top: 1rem;
     }
-    .more:hover { border-color: var(--rv-turq-ink); }
 
     /* ── Historique stocké ── */
     .store {
@@ -275,17 +260,10 @@
         font-size: .8125rem; color: var(--rv-muted);
     }
     .store p { margin: 0; }
-    .import {
-        height: 30px; padding: 0 12px;
-        border: 1px solid var(--rv-line); border-radius: 999px;
-        background: transparent; color: var(--rv-ink);
-        font: 500 .8125rem/1 var(--rv-font-sans); cursor: pointer;
-    }
-    .import:hover:not(:disabled) { border-color: var(--rv-turq-ink); }
-    .import:disabled { opacity: .6; cursor: default; }
     .import-msg { color: var(--rv-danger-ink); }
     .import-msg.ok { color: var(--rv-success-ink); }
 
+    @media (max-width: 760px) { .taste { padding: 1.5rem 1rem 3rem; } }
     @media (max-width: 560px) {
         summary { grid-template-columns: 14px minmax(0, 1fr) 3ch; }
         .bar { display: none; }

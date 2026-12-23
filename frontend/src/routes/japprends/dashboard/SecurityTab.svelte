@@ -68,9 +68,7 @@
 </script>
 
 <div class="security-tab">
-    <div class="tab-header">
-        <h2>Clés de sécurité</h2>
-    </div>
+    <h2>Clés de sécurité</h2>
 
     <div class="add-form">
         <input class="rv-field" bind:value={name} placeholder="Nom de la clé (ex. YubiKey de secours)" maxlength="60" aria-label="Nom de la clé" />
@@ -78,68 +76,41 @@
             {adding ? 'En attente de la clé…' : '+ Ajouter une clé'}
         </button>
     </div>
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if error}<p class="rv-msg error" role="alert">{error}</p>{/if}
 
     {#if loading}
-        <p class="loading">Chargement…</p>
+        <p class="meta">Chargement…</p>
     {:else}
         {#if keys.length === 1}
-            <p class="hint">Une seule clé enregistrée : ajoute une clé de secours si tu en as une deuxième.</p>
+            <p class="meta">Une seule clé enregistrée : ajoute une clé de secours si tu en as une deuxième.</p>
         {/if}
-        <div class="key-list">
+        <ul class="rv-list">
             {#each keys as key (key.id)}
-                <div class="key-row">
-                    <div class="key-main">
-                        <span class="key-name">{key.name}</span>
-                        <span class="key-meta">
-                            ajoutée le {fmt(key.createdAt)}
-                            · {key.lastUsedAt ? `utilisée le ${fmt(key.lastUsedAt)}` : 'jamais utilisée'}
+                <li>
+                    <span>
+                        {key.name}<br />
+                        <span class="meta">
+                            ajoutée le {fmt(key.createdAt)},
+                            {key.lastUsedAt ? `utilisée le ${fmt(key.lastUsedAt)}` : 'jamais utilisée'}
                         </span>
-                    </div>
-                    <div class="key-actions">
-                        {#if confirmId === key.id}
-                            <button class="rv-pill sm danger" disabled={busy[key.id]} onclick={() => remove(key.id)}>Oui, retirer</button>
-                            <button class="rv-pill sm" onclick={() => (confirmId = null)}>Annuler</button>
-                        {:else}
-                            <button class="btn-del" aria-label="Retirer la clé {key.name}" onclick={() => (confirmId = key.id)}>✕</button>
-                        {/if}
-                    </div>
-                </div>
+                    </span>
+                    {#if confirmId === key.id}
+                        <button class="rv-pill sm danger" disabled={busy[key.id]} onclick={() => remove(key.id)}>Oui, retirer</button>
+                        <button class="rv-pill sm" onclick={() => (confirmId = null)}>Annuler</button>
+                    {:else}
+                        <button class="rv-pill sm" aria-label="Retirer la clé {key.name}" onclick={() => (confirmId = key.id)}>Retirer</button>
+                    {/if}
+                </li>
             {/each}
-        </div>
+        </ul>
     {/if}
 </div>
 
 <style>
     .security-tab { display: flex; flex-direction: column; gap: 1rem; }
-
-    .tab-header h2 { margin: 0; font-size: 1rem; font-weight: 600; }
-
-    .add-form {
-        display: flex; gap: 0.5rem; flex-wrap: wrap;
-        padding: 0.75rem; background: var(--rv-panel);
-        border: 1px solid var(--rv-line); border-radius: var(--rv-radius-sm);
-    }
-    .add-form input { flex: 1; min-width: 160px; }
-    .error { margin: 0; font-size: 0.875rem; color: var(--rv-danger-ink); }
-    .hint { margin: 0; font-size: 0.8125rem; color: var(--rv-muted); }
-    .loading { color: var(--rv-muted); font-size: 0.875rem; text-align: center; margin: 2rem 0; }
-
-    .key-list { display: flex; flex-direction: column; gap: 0.5rem; }
-    .key-row {
-        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
-        padding: 0.75rem 1rem; border: 1px solid var(--rv-line);
-        border-radius: var(--rv-radius-sm); background: var(--rv-surface);
-    }
-    .key-main { display: flex; flex-direction: column; gap: 2px; }
-    .key-name { font-weight: 600; font-size: 0.875rem; }
-    .key-meta { font-size: 0.8125rem; color: var(--rv-muted); }
-
-    .key-actions { display: flex; align-items: center; gap: 0.4rem; }
-    .btn-del {
-        background: none; border: none; color: var(--rv-muted);
-        cursor: pointer; font-size: 0.75rem; padding: 4px 8px;
-        border-radius: var(--rv-radius-sm);
-    }
-    .btn-del:hover { background: var(--rv-danger-soft); color: var(--rv-danger-ink); }
+    h2 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    p { margin: 0; }
+    .add-form { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .add-form input { flex: 1; min-width: 200px; max-width: 360px; }
+    li { flex-wrap: wrap; padding: 0.5rem 0; }
 </style>
