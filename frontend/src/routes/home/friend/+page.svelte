@@ -1,9 +1,9 @@
 <script lang="ts">
     import type { PageData } from './$types.js';
     import { onMount } from 'svelte';
-    import { goto } from '$app/navigation';
+    import { goto, invalidateAll } from '$app/navigation';
     import AppNav from '$lib/AppNav.svelte';
-    import PixelBoard from '$lib/PixelBoard.svelte';
+    import { MAX_TITLE } from '$lib/requests.js';
 
     let { data }: { data: PageData } = $props();
 
@@ -19,7 +19,30 @@
         { name: 'Instagram', url: 'https://www.instagram.com/rev0li',      color: 'linear-gradient(45deg, #F58529, #DD2A7B 55%, #8134AF)' },
         { name: 'TikTok',    url: 'https://www.tiktok.com/@rev0li_dev',    color: '#000' },
     ];
-    const icon = (name: string) => `url('https://cdn.jsdelivr.net/gh/Rev0li/MyCss@v1.8.0/assets/icons/liens/${name.toLowerCase()}.svg')`;
+    const icon = (name: string) => `url('https://cdn.jsdelivr.net/gh/Rev0li/MyCss@v1.9.0/assets/icons/liens/${name.toLowerCase()}.svg')`;
+
+    // ── Demandes de films et de séries (AUTH-38) ──
+    let title = $state('');
+    let busy = $state(false);
+    let message = $state('');
+
+    async function call(path: string, method: string, body?: unknown): Promise<boolean> {
+        busy = true;
+        message = '';
+        const r = await fetch(path, {
+            method,
+            headers: { 'content-type': 'application/json' },
+            body: body ? JSON.stringify(body) : undefined,
+        }).catch(() => null);
+        if (r?.ok) await invalidateAll();
+        else message = (await r?.json().catch(() => null))?.message ?? 'Ça n’a pas marché, réessaie.';
+        busy = false;
+        return !!r?.ok;
+    }
+    async function ask(e: SubmitEvent) {
+        e.preventDefault();
+        if (await call('/members/requests', 'POST', { title })) title = '';
+    }
 
     async function logout() {
         await fetch('/auth/logout', { method: 'POST' });
@@ -49,8 +72,35 @@
 
 <main>
     <h1>Bienvenue, {data.user.pseudo}</h1>
-    <p class="lead">Le tableau est à tout le monde : choisis une couleur et dessine.</p>
-    <PixelBoard initial={data.board} />
+    <p class="lead">
+        <a class="rv-ulink" href={LINKS[0].url} target="_blank" rel="noopener">Jellyfin</a> est en ligne, pour regarder films et séries.
+        Notre téléchargeur de musique aussi : {#if data.songsurfUrl}<a class="rv-ulink" href={data.songsurfUrl}>SongSurf</a>{:else}SongSurf{/if}.
+    </p>
+
+    <section aria-labelledby="ask-title">
+        <h2 id="ask-title">Envie d’un film ou d’une série ?</h2>
+        <form onsubmit={ask}>
+            <input class="rv-field" bind:value={title} maxlength={MAX_TITLE} required aria-label="Titre du film ou de la série" placeholder="Titre du film ou de la série" autocomplete="off" />
+            <button class="rv-pill gel" disabled={busy}>Demander</button>
+        </form>
+        {#if message}<p class="rv-msg error" role="alert">{message}</p>{/if}
+        {#if data.requests.length}
+            <ul class="rv-list">
+                {#each data.requests as r (r.id)}
+                    <li>
+                        <span>{r.title}</span>
+                        {#if r.done}
+                            <span class="done">✓ Ajouté</span>
+                        {:else if r.mine}
+                            <button class="rv-pill sm" type="button" disabled={busy} onclick={() => call(`/members/requests/${r.id}`, 'DELETE')} aria-label="Retirer {r.title}">Retirer</button>
+                        {:else}
+                            <span class="meta">Demandé</span>
+                        {/if}
+                    </li>
+                {/each}
+            </ul>
+        {/if}
+    </section>
 </main>
 
 <footer class="rv-footer">
@@ -67,6 +117,10 @@
 <style>
     main { max-width: 768px; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
     h1 { margin: 0 0 0.75rem; font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; overflow-wrap: anywhere; }
-    .lead { margin: 0 0 2rem; color: var(--rv-muted); }
-    @media (max-width: 760px) { main { padding: 2rem 1rem 3rem; } }
+    .lead { max-width: 34em; margin: 0 0 3.5rem; font-size: 1.125rem; line-height: 1.6; }
+    h2 { margin: 0 0 1rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    form { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+    .rv-field { flex: 1; min-width: 0; }
+    .done { color: var(--rv-success-ink); font-size: 0.875rem; font-weight: 600; }
+    @media (max-width: 760px) { main { padding: 2rem 1rem 3rem; } form { flex-direction: column; } .rv-field { flex: none; } }
 </style>

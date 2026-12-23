@@ -10,17 +10,12 @@ describe('dernière activité (AUTH-35)', () => {
 
     it('compte les pages et les actions du membre', () => {
         for (const path of ['/home/friend', '/portal', '/japprends/dashboard', '/members/password', '/members/avatar', '/auth/logout'])
-            expect(isInteraction('GET', path), path).toBe(true);
+            expect(isInteraction(path), path).toBe(true);
     });
 
     it('ignore ce que le navigateur envoie seul', () => {
         for (const path of ['/auth/ping', '/auth/verify', '/status', '/members/avatar/alice', '/avatars/alice-1'])
-            expect(isInteraction('GET', path), path).toBe(false);
-    });
-
-    it('tableau partagé : peindre compte, le regarder non', () => {
-        expect(isInteraction('POST', '/members/pixels')).toBe(true);
-        expect(isInteraction('GET', '/members/pixels')).toBe(false);
+            expect(isInteraction(path), path).toBe(false);
     });
 
     it('écrit au plus une fois par minute et par membre', async () => {

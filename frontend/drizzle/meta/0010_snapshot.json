@@ -1,5 +1,5 @@
 {
-  "id": "01577821-9ee4-45e7-9016-424f652507c7",
+  "id": "f267be0c-79f2-4d3b-80bb-1656a4e561e6",
   "prevId": "7a3ca5d0-871b-4a1f-8e82-ffb3648b7239",
   "version": "7",
   "dialect": "postgresql",
@@ -245,19 +245,19 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.pixels": {
-      "name": "pixels",
+    "public.media_requests": {
+      "name": "media_requests",
       "schema": "",
       "columns": {
-        "cell": {
-          "name": "cell",
-          "type": "integer",
+        "id": {
+          "name": "id",
+          "type": "bigserial",
           "primaryKey": true,
           "notNull": true
         },
-        "color": {
-          "name": "color",
-          "type": "smallint",
+        "title": {
+          "name": "title",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -267,19 +267,42 @@
           "primaryKey": false,
           "notNull": false
         },
-        "painted_at": {
-          "name": "painted_at",
+        "created_at": {
+          "name": "created_at",
           "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "done_at": {
+          "name": "done_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "media_requests_open_title_idx": {
+          "name": "media_requests_open_title_idx",
+          "columns": [
+            {
+              "expression": "lower(\"title\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"media_requests\".\"done_at\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
-        "pixels_user_id_ba_users_id_fk": {
-          "name": "pixels_user_id_ba_users_id_fk",
-          "tableFrom": "pixels",
+        "media_requests_user_id_ba_users_id_fk": {
+          "name": "media_requests_user_id_ba_users_id_fk",
+          "tableFrom": "media_requests",
           "tableTo": "ba_users",
           "columnsFrom": [
             "user_id"

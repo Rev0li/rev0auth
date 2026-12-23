@@ -9,6 +9,7 @@
     // dashboard (ancre) ; Activité a ses sous-onglets, chacun sa page.
     const TABS = [
         { id: 'members',     label: 'Membres',     href: '/japprends/dashboard#members' },
+        { id: 'requests',    label: 'Demandes',    href: '/japprends/dashboard#requests' },
         { id: 'security',    label: 'Sécurité',    href: '/japprends/dashboard#security' },
         { id: 'activity',    label: 'Activité',    href: '/japprends/songsurf-activity' },
     ] as const;
@@ -29,7 +30,7 @@
         return null;
     });
 
-    // Membres ↔ Sécurité ne changent que l'ancre : SvelteKit ne passe pas par
+    // Membres, Demandes et Sécurité ne changent que l'ancre : SvelteKit ne passe pas par
     // onNavigate, donc on lance la transition ici (AUTH-29). Le layout racine
     // ignore les navigations d'ancre seule, pour ne pas en lancer deux.
     function switchTab(e: MouseEvent, href: string) {
@@ -60,7 +61,7 @@
     <div class="console-head">
         <nav class="tabs" aria-label="Console">
             {#each TABS as t (t.id)}
-                <a class="rv-nav-link" aria-current={active === t.id ? 'page' : undefined} href={t.href} onclick={(e) => switchTab(e, t.href)}>{t.label}</a>
+                <a class="rv-nav-link" aria-current={active === t.id ? 'page' : undefined} href={t.href} onclick={(e) => switchTab(e, t.href)}>{t.label}{#if t.id === 'requests' && data.shell.openRequests}&nbsp;({data.shell.openRequests}){/if}</a>
             {/each}
         </nav>
         {#if inActivity}
