@@ -12,14 +12,21 @@
         <meta name="theme-color" content="#121113" media="(prefers-color-scheme: dark)" />
         <script>
             (function () {
-                /* Anti-flash : thème posé avant le rendu (data-theme lu par rv-tokens) */
-                var saved = localStorage.getItem('rev0auth_color_scheme');
+                /* Anti-flash : thème posé avant le rendu. Cookie partagé avec SongSurf
+                   (AUTH-33), sinon l'ancien réglage du portail, sinon celui du système. */
+                var shared = document.cookie.match(/(?:^|; )rv_theme=(dark|light)/);
+                var old = localStorage.getItem('rev0auth_color_scheme');
                 var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-                var isDark = saved === 'dark' || (saved === null && prefersDark);
-                document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-                localStorage.removeItem('rev0auth_theme'); /* ancien éditeur de thème, retiré */
+                document.documentElement.dataset.theme = shared ? shared[1] : (old || (prefersDark ? 'dark' : 'light'));
             })();
         </script>
+        <!-- MyCss v1.5.0 (version figée) : tokens, socle de page, composants. Même version que SongSurf. -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Rev0li/MyCss@v1.5.0/dist/rv-tokens.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Rev0li/MyCss@v1.5.0/dist/rv-base.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Rev0li/MyCss@v1.5.0/dist/rv-components.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&family=Pixelify+Sans:wght@400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
         %sveltekit.head%
     </head>
     <body data-sveltekit-preload-data="hover">

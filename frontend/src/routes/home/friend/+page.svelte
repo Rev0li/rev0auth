@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { PageData } from './$types.js';
-    import { untrack } from 'svelte';
+    import { onMount, untrack } from 'svelte';
     import { goto, invalidateAll } from '$app/navigation';
     import { slide } from 'svelte/transition';
     import AppNav from '$lib/AppNav.svelte';
@@ -13,21 +13,23 @@
 
     let { data }: { data: PageData } = $props();
 
+    let consoleUrl = $derived(data.user.role === 'admin' ? data.consoleUrl : null);
+
     // ── Services (AUTH-26) : une carte par service, capture en haut ──
     // Captures sans info perso (pseudo masqué, bibliothèque floutée) : une
-    // image du site est lisible par son adresse. Sans capture : bandeau coloré.
-    type Service = { id: string; icon: string; name: string; desc: string; note?: string; url: string | null; shot: string | null };
+    // image du site est lisible par son adresse.
+    type Service = { id: string; name: string; desc: string; note?: string; url: string | null; shot: string; newTab?: boolean };
     let SERVICES = $derived<Service[]>([
         {
-            id: 'songsurf', icon: '🎵', name: 'SongSurf',
-            desc: 'Colle un lien YouTube Music, récupère ta musique en MP3, bien rangée.',
+            id: 'songsurf', name: 'SongSurf',
+            desc: 'Ajoute et range ta musique.',
             url: data.songsurfUrl, shot: songsurfShot,
         },
         {
-            id: 'jellyfin', icon: '🎬', name: 'Jellyfin',
-            desc: 'Films, séries et musique, à regarder en streaming.',
+            id: 'jellyfin', name: 'Jellyfin',
+            desc: 'Écoute et regarde.',
             note: 'Il a ses propres identifiants, demande-les à l’admin.',
-            url: 'https://jellyfin.rev0li.duckdns.org', shot: jellyfinShot,
+            url: 'https://jellyfin.rev0li.duckdns.org', shot: jellyfinShot, newTab: true,
         },
     ]);
 
@@ -52,6 +54,14 @@
         await fetch('/auth/logout', { method: 'POST' });
         goto('/');
     }
+
+    // Menu du compte de SongSurf (même barre, autre adresse) : il renvoie ici,
+    // où vivent la session et l'adresse de la console (AUTH-33). #compte est
+    // une simple ancre, suivie par le navigateur.
+    onMount(() => {
+        if (location.hash === '#deconnexion') logout();
+        else if (location.hash === '#console' && consoleUrl) location.replace(consoleUrl);
+    });
 
     // ── Mot de passe ──────────────────────────────────────────────────
     let currentPwd = $state('');
@@ -127,78 +137,66 @@
     }
 </script>
 
-<!-- ── Navbar ── -->
+<svelte:head><title>Mon espace — rev0li</title></svelte:head>
+
 <AppNav
     pseudo={data.user.pseudo}
     avatarSrc="/members/avatar/{data.user.pseudo}?v={avatarVersion}"
-    space={data.user.role === 'admin'
-        ? { current: 'member', memberUrl: '/home/friend', consoleUrl: data.consoleUrl }
-        : null}
+    current="member"
+    songsurfUrl={data.songsurfUrl}
+    {consoleUrl}
     onLogout={logout}
 />
 
-<!-- ── Hero ── -->
-<section class="hero">
-    <div class="hero-inner">
-        <h1 class="hero-title">Bienvenue, <span class="hero-name">{data.user.pseudo}</span></h1>
-        <p class="hero-sub">Ton espace privé — hébergé chez nous, sans publicité, sans tracking, sans tiers. Tu accèdes à des services sélectionnés et gardes le contrôle.</p>
-    </div>
-</section>
+<main>
+<h1>Bienvenue, {data.user.pseudo}</h1>
 
 <!-- ── Services ── -->
-<section class="section">
-    <div class="section-inner">
-        <h2 class="section-heading">Services</h2>
-        <div class="services-grid">
-            {#each SERVICES as s (s.id)}
-                <!-- Toute la carte est le lien ; le « bouton » n'est qu'un repère visuel -->
-                <svelte:element
-                    this={s.url ? 'a' : 'div'}
-                    class="svc-card"
-                    class:svc-off={!s.url}
-                    href={s.url ?? undefined}
-                    target={s.url ? '_blank' : undefined}
-                    rel={s.url ? 'noopener' : undefined}
-                    aria-label={s.url ? `Ouvrir ${s.name}` : undefined}
-                >
-                    <div class="svc-shot svc-{s.id}">
-                        {#if s.shot}
-                            <img src={s.shot} alt="Aperçu de {s.name}" width="800" height="500" loading="lazy" />
-                        {:else}
-                            <span class="svc-shot-icon" aria-hidden="true">{s.icon}</span>
-                        {/if}
-                    </div>
-                    <div class="svc-body">
-                        <h3 class="svc-name"><span aria-hidden="true">{s.icon}</span> {s.name}</h3>
-                        <p class="svc-desc">{s.desc}</p>
-                        {#if s.note}<p class="svc-note">{s.note}</p>{/if}
-                        {#if s.url}
-                            <span class="btn-primary svc-launch">Ouvrir {s.name} →</span>
-                        {:else}
-                            <p class="svc-note">Service indisponible pour le moment.</p>
-                        {/if}
-                    </div>
-                </svelte:element>
-            {/each}
-        </div>
+<section>
+    <div class="services">
+        {#each SERVICES as s (s.id)}
+            <!-- Toute la carte est le lien ; le « bouton » n'est qu'un repère visuel -->
+            <svelte:element
+                this={s.url ? 'a' : 'div'}
+                class="rv-win service"
+                class:off={!s.url}
+                href={s.url ?? undefined}
+                target={s.url && s.newTab ? '_blank' : undefined}
+                rel={s.url && s.newTab ? 'noopener' : undefined}
+                aria-label={s.url ? `Ouvrir ${s.name}` : undefined}
+            >
+                <span class="rv-win-bar">
+                    <span class="rv-gels"><i class="rv-gel"></i><i class="rv-gel rose"></i><i class="rv-gel ocre"></i></span>
+                    <span class="rv-win-title"><span>{s.id}.app</span></span>
+                </span>
+                <img src={s.shot} alt="" width="800" height="500" loading="lazy" />
+                <span class="service-body">
+                    <strong>{s.name}</strong>
+                    <span>{s.desc}</span>
+                    {#if s.note}<span class="note">{s.note}</span>{/if}
+                    {#if s.url}
+                        <span class="rv-pill" class:gel={s.id === 'songsurf'}>Ouvrir{s.newTab ? ' ↗' : ''}</span>
+                    {:else}
+                        <span class="note">Indisponible pour le moment.</span>
+                    {/if}
+                </span>
+            </svelte:element>
+        {/each}
     </div>
 </section>
 
 <!-- ── Mon compte ── -->
-<section class="section section-last">
-    <div class="section-inner">
-        <h2 class="section-heading">Mon compte</h2>
+<section id="compte">
+        <h2>Mon compte</h2>
         <div class="tiles">
             {#each TILES as t (t.id)}
                 <button
-                    class="tile"
-                    class:open={open === t.id}
+                    class="rv-key tile"
                     class:tile-danger={t.id === 'delete'}
                     onclick={() => toggle(t.id)}
                     aria-expanded={open === t.id}
                     aria-controls="tile-panel"
                 >
-                    <span class="tile-cursor" aria-hidden="true">▶</span>
                     <span class="tile-icon" aria-hidden="true">{t.icon}</span>
                     <span class="tile-text">
                         <span class="tile-label">{t.label}</span>
@@ -210,22 +208,22 @@
 
         <!-- Contenu de la tuile choisie, déplié sous la rangée -->
         {#if open}
-            <div id="tile-panel" class="tile-panel" class:tile-danger={open === 'delete'} transition:slide={{ duration: 180 }}>
+            <div id="tile-panel" class="rv-win tile-panel" transition:slide={{ duration: 180 }}>
                     {#if open === 'password'}
                         <div class="field">
                             <label for="cur-pwd">Mot de passe actuel</label>
-                            <input id="cur-pwd" type="password" bind:value={currentPwd} placeholder="••••••••" autocomplete="current-password" />
+                            <input class="rv-field" id="cur-pwd" type="password" bind:value={currentPwd} placeholder="••••••••" autocomplete="current-password" />
                         </div>
                         <div class="field">
                             <label for="new-pwd">Nouveau mot de passe</label>
-                            <input id="new-pwd" type="password" bind:value={newPwd} placeholder="••••••••" autocomplete="new-password" />
+                            <input class="rv-field" id="new-pwd" type="password" bind:value={newPwd} placeholder="••••••••" autocomplete="new-password" />
                         </div>
                         <div class="field">
                             <label for="confirm-pwd">Confirmer</label>
-                            <input id="confirm-pwd" type="password" bind:value={confirmPwd} placeholder="••••••••" autocomplete="new-password" />
+                            <input class="rv-field" id="confirm-pwd" type="password" bind:value={confirmPwd} placeholder="••••••••" autocomplete="new-password" />
                         </div>
-                        {#if pwdMsg}<p class={pwdOk ? 'chip-ok' : 'chip-error'}>{pwdMsg}</p>{/if}
-                        <button class="btn-primary" onclick={changePassword} disabled={pwdLoading}>
+                        {#if pwdMsg}<p class={pwdOk ? 'rv-msg ok' : 'rv-msg error'}>{pwdMsg}</p>{/if}
+                        <button class="rv-pill solid" onclick={changePassword} disabled={pwdLoading}>
                             {pwdLoading ? '…' : 'Mettre à jour'}
                         </button>
 
@@ -239,8 +237,8 @@
                                     onload={() => { previewError = false; }}
                                     onerror={() => { previewError = true; }}
                                 />
-                                {#if previewError}<p class="chip-error">Aperçu indisponible (génération DiceBear) — réessaie.</p>{/if}
-                                <button class="btn-primary" onclick={saveAvatar} disabled={avatarLoading}>
+                                {#if previewError}<p class="rv-msg error">Aperçu indisponible (génération DiceBear) — réessaie.</p>{/if}
+                                <button class="rv-pill solid" onclick={saveAvatar} disabled={avatarLoading}>
                                     {avatarLoading ? '…' : 'Sauvegarder'}
                                 </button>
                                 {#if avatarMsg}<p class="meta">{avatarMsg}</p>{/if}
@@ -272,117 +270,52 @@
                     {:else}
                         <p class="meta">La suppression est définitive : ton compte, ton mot de passe et ton avatar seront effacés.</p>
                         {#if !confirmDelete}
-                            <button class="btn-danger" onclick={() => confirmDelete = true}>Supprimer mon compte</button>
+                            <button class="rv-pill danger" onclick={() => confirmDelete = true}>Supprimer mon compte</button>
                         {:else}
-                            <p class="chip-error">Tu es sûr ? Cette action est irréversible.</p>
+                            <p class="rv-msg error">Tu es sûr ? Cette action est irréversible.</p>
                             <div class="danger-actions">
-                                <button class="btn-danger" onclick={deleteAccount} disabled={deleteLoading}>
+                                <button class="rv-pill danger" onclick={deleteAccount} disabled={deleteLoading}>
                                     {deleteLoading ? '…' : 'Oui, supprimer définitivement'}
                                 </button>
-                                <button class="btn-secondary" onclick={() => confirmDelete = false}>Annuler</button>
+                                <button class="rv-pill" onclick={() => confirmDelete = false}>Annuler</button>
                             </div>
                         {/if}
-                        {#if deleteMsg}<p class="chip-error">{deleteMsg}</p>{/if}
+                        {#if deleteMsg}<p class="rv-msg error">{deleteMsg}</p>{/if}
                     {/if}
             </div>
         {/if}
-    </div>
 </section>
+</main>
 
 <style>
-    /* ── Hero ── */
-    .hero { background: var(--rv-surface); border-bottom: 1px solid var(--rv-line); }
-    .hero-inner { max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 2.5rem; }
-    .hero-title { font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 700; margin: 0 0 0.75rem; }
-    .hero-name { color: var(--rv-turq-ink); }
-    .hero-sub { color: var(--rv-muted); max-width: 560px; margin: 0; line-height: 1.6; }
-
-    /* ── Sections ── */
-    .section { padding: 2rem 0; border-bottom: 1px solid var(--rv-line); }
-    .section-last { border-bottom: none; padding-bottom: 6rem; }
-    .section-inner { max-width: 800px; margin: 0 auto; padding: 0 1.5rem; }
-    .section-heading {
-        font-size: 0.8125rem; font-weight: 700;
-        text-transform: uppercase; letter-spacing: 0.06em;
-        color: var(--rv-muted); margin: 0 0 1rem;
-    }
+    main { max-width: 860px; margin: 0 auto; padding: 3.5rem 1.5rem 6rem; }
+    h1 { margin: 0 0 2.5rem; font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; overflow-wrap: anywhere; }
+    h2 { margin: 0 0 1.25rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    #compte { margin-top: 4rem; scroll-margin-top: 5rem; }
 
     /* ── Services ── */
-    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
-    .svc-card {
-        display: flex; flex-direction: column;
-        border: 1px solid var(--rv-line); border-radius: var(--rv-radius-window);
-        overflow: hidden; background: var(--rv-surface);
-        color: var(--rv-ink); text-decoration: none;
-        transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
-    }
-    a.svc-card:hover, a.svc-card:focus-visible {
-        border-color: var(--rv-turq-ink); transform: translateY(-3px);
-        box-shadow: var(--rv-shadow-gel); outline: none;
-    }
-    .svc-off { opacity: 0.6; }
+    .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.75rem; }
+    .service { display: flex; flex-direction: column; text-decoration: none; transition: transform var(--rv-dur) var(--rv-ease); }
+    a.service:hover { transform: translateY(-3px); }
+    .service.off { opacity: 0.6; }
+    .service img { display: block; width: 100%; height: auto; border-bottom: var(--rv-line-w) solid var(--rv-ink); }
+    .service-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1.25rem 1.5rem 1.5rem; }
+    .service-body strong { font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.1; }
+    .service-body .rv-pill { margin-top: auto; }
+    .note { padding-bottom: 0.5rem; font-size: 0.875rem; color: var(--rv-muted); }
 
-    /* Capture 16:10 ; la couleur du service sert de fond (et de repli sans capture) */
-    .svc-shot {
-        aspect-ratio: 16 / 10; overflow: hidden;
-        display: flex; align-items: center; justify-content: center;
-        border-bottom: 1px solid var(--rv-line);
-    }
-    .svc-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-    .svc-shot-icon { font-size: 3rem; }
-    .svc-songsurf { background: var(--rv-rose); }
-    .svc-jellyfin  { background: var(--rv-turq); }
-
-    .svc-body { display: flex; flex-direction: column; gap: 0.4rem; padding: 1rem 1.125rem 1.25rem; flex: 1; }
-    .svc-name { margin: 0; font-size: 1.0625rem; font-weight: 700; }
-    .svc-desc { margin: 0 0 0.75rem; font-size: 0.875rem; line-height: 1.45; }
-    .svc-note { margin: 0; font-size: 0.8125rem; color: var(--rv-muted); }
-    .svc-launch { margin-top: auto; align-self: stretch; }  /* boutons alignés en bas */
-
-    /* ── Mon compte : tuiles façon menu de jeu ── */
-    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
-    .tile {
-        display: flex; align-items: center; gap: 0.75rem;
-        padding: 1rem 1.125rem;
-        border: 1px solid var(--rv-line); border-radius: var(--rv-radius-window);
-        background: var(--rv-surface); color: var(--rv-ink);
-        text-align: left; font: inherit; cursor: pointer;
-        transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
-    }
-    .tile:hover, .tile:focus-visible { border-color: var(--rv-turq-ink); transform: translateY(-2px); outline: none; }
-    .tile.open { border-color: var(--rv-turq-ink); box-shadow: 0 0 0 1px var(--rv-turq-ink); transform: none; }
-    .tile-danger:hover, .tile-danger:focus-visible, .tile-danger.open { border-color: var(--rv-danger-ink); }
-    .tile-danger.open { box-shadow: 0 0 0 1px var(--rv-danger-ink); }
-    .tile-cursor {
-        font-size: 0.625rem; color: var(--rv-turq-ink);
-        opacity: 0; transform: translateX(-4px);
-        transition: opacity 0.15s, transform 0.15s;
-    }
-    .tile:hover .tile-cursor, .tile:focus-visible .tile-cursor, .tile.open .tile-cursor { opacity: 1; transform: none; }
-    .tile-danger .tile-cursor { color: var(--rv-danger-ink); }
+    /* ── Mon compte ── */
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .tile { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.125rem; border-radius: var(--rv-radius-window); font: inherit; text-align: left; }
+    .tile[aria-expanded='true'] { transform: translate(2px, 2px); box-shadow: none; background: var(--rv-turq-soft); }
     .tile-icon { font-size: 1.5rem; line-height: 1; }
     .tile-text { display: flex; flex-direction: column; gap: 2px; }
-    .tile-label { font-weight: 700; font-size: 0.9375rem; }
+    .tile-label { font-weight: 700; }
     .tile-danger .tile-label { color: var(--rv-danger-ink); }
     .tile-hint { font-size: 0.8125rem; color: var(--rv-muted); }
-    .tile-panel {
-        margin-top: 0.75rem; padding: 1.25rem 1.25rem 1.5rem;
-        border: 1px solid var(--rv-turq-ink); border-radius: var(--rv-radius-window);
-        background: var(--rv-surface);
-    }
-    .tile-panel.tile-danger { border-color: var(--rv-danger-ink); }
-
-    /* ── Suppression ── */
-    .danger-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 0.5rem; }
-    .btn-danger {
-        height: 34px; padding: 0 16px;
-        background: var(--rv-danger); color: var(--rv-on-accent);
-        border: none; border-radius: var(--rv-radius-sm);
-        font: 600 0.8125rem/1 var(--rv-font-sans);
-        cursor: pointer;
-    }
-    .btn-danger:hover:not(:disabled) { opacity: 0.9; }
-    .btn-danger:disabled { opacity: 0.6; cursor: default; }
+    .tile-panel { margin-top: 1.25rem; padding: 1.5rem; }
+    .tile-panel .rv-msg { margin-bottom: 1rem; }
+    .danger-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 
     /* ── Composeur d'avatar ── */
     .composer { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start; }

@@ -1,8 +1,5 @@
 <script lang="ts">
     import { goto } from '$app/navigation';
-    import { Button } from '$lib/components/ui/button/index.js';
-    import { Input } from '$lib/components/ui/input/index.js';
-    import { Card } from '$lib/components/ui/card/index.js';
 
     let { data } = $props();
 
@@ -37,59 +34,55 @@
         } catch { error = 'Erreur réseau.'; }
         finally { loading = false; }
     }
-
-    function onKeydown(e: KeyboardEvent) {
-        if (e.key === 'Enter') login();
-    }
 </script>
 
-<main class="portal-bg">
-    <Card class="portal-card">
+<svelte:head><title>Connexion — rev0li</title></svelte:head>
 
-        <div class="portal-logo">
-            <span class="portal-brand">rev0auth</span>
-            <span class="portal-tagline">Espace privé</span>
+<main class="portal-bg">
+    <div class="rv-win window">
+        <div class="rv-win-bar">
+            <span class="rv-gels"><i class="rv-gel"></i><i class="rv-gel rose"></i><i class="rv-gel ocre"></i></span>
+            <span class="rv-win-title"><span>connexion</span></span>
         </div>
+        <form class="body" onsubmit={(e) => { e.preventDefault(); login(); }}>
+        <h1>rev0li</h1>
 
         <div class="field">
             <label for="pseudo">Pseudo</label>
-            <Input
+            <input
+                class="rv-field"
                 id="pseudo"
                 bind:value={pseudo}
                 placeholder="ton_pseudo"
                 autocomplete="username"
                 oninput={() => { error = ''; }}
-                onkeydown={onKeydown}
             />
         </div>
 
         <div class="field">
             <label for="password">Mot de passe</label>
-            <Input
+            <input
+                class="rv-field"
                 id="password"
                 type="password"
                 bind:value={password}
                 placeholder="••••••••"
                 autocomplete="current-password"
                 oninput={() => { error = ''; }}
-                onkeydown={onKeydown}
             />
         </div>
 
-        {#if error}<p class="chip-error">{error}</p>{/if}
+        {#if error}<p class="rv-msg error" role="alert">{error}</p>{/if}
 
-        <Button fullWidth type="button" disabled={loading} onclick={login}>
+        <button class="rv-pill gel block" type="submit" disabled={loading}>
             {loading ? '…' : 'Se connecter'}
-        </Button>
+        </button>
 
         {#if showInviteInfo}
-            <div class="invite-info">
-                <span class="invite-info-icon">🔒</span>
-                <span>Inscription sur invitation uniquement — pas de lien ? Contacte un admin.</span>
-            </div>
+            <p class="rv-msg">Inscription sur invitation. Pas de lien ? Demande à un admin.</p>
         {:else}
             <button
-                class="invite-hint"
+                class="rv-ulink text-btn"
                 type="button"
                 onclick={() => { showInviteInfo = true; }}
             >
@@ -97,83 +90,16 @@
             </button>
         {/if}
 
-    </Card>
+        </form>
+    </div>
 </main>
 
 <style>
-    .portal-bg {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-    }
-
-    :global(.portal-card) {
-        width: 100%;
-        max-width: 420px;
-        padding: 2rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-
-    .portal-logo {
-        text-align: center;
-        margin-bottom: 0.75rem;
-    }
-    .portal-brand {
-        display: block;
-        font-size: 1.625rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--rv-ink);
-    }
-    .portal-tagline {
-        font-size: 0.8125rem;
-        color: var(--rv-muted);
-    }
-
-    .field {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-    .field label {
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: var(--rv-ink);
-    }
-
-    .invite-hint {
-        display: block;
-        width: 100%;
-        padding: 0;
-        background: none;
-        border: none;
-        font: 500 0.8125rem/1 var(--rv-font-sans);
-        color: var(--rv-muted);
-        text-align: center;
-        cursor: pointer;
-        transition: color 0.15s;
-    }
-    .invite-hint:hover { color: var(--rv-ink); }
-
-    .invite-info {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-        padding: 10px 12px;
-        background: var(--rv-panel);
-        border: 1px solid var(--rv-line);
-        border-radius: var(--rv-radius-sm);
-        font-size: 0.875rem;
-        color: var(--rv-muted);
-        line-height: 1.5;
-    }
-    .invite-info-icon {
-        flex-shrink: 0;
-        font-size: 1rem;
-        line-height: 1.5;
-    }
+    .portal-bg { min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .window { width: 100%; max-width: 420px; }
+    .body { padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+    .field { margin: 0; }
+    .field label { font-size: 0.9375rem; }
+    .text-btn { align-self: center; padding: 0; border: 0; background: none; font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
 </style>

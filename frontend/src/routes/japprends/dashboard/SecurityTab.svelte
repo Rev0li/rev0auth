@@ -73,8 +73,8 @@
     </div>
 
     <div class="add-form">
-        <input bind:value={name} placeholder="Nom de la clé (ex. YubiKey de secours)" maxlength="60" aria-label="Nom de la clé" />
-        <button class="btn-add" onclick={add} disabled={adding}>
+        <input class="rv-field" bind:value={name} placeholder="Nom de la clé (ex. YubiKey de secours)" maxlength="60" aria-label="Nom de la clé" />
+        <button class="rv-pill solid" onclick={add} disabled={adding}>
             {adding ? 'En attente de la clé…' : '+ Ajouter une clé'}
         </button>
     </div>
@@ -98,8 +98,8 @@
                     </div>
                     <div class="key-actions">
                         {#if confirmId === key.id}
-                            <button class="btn-confirm" disabled={busy[key.id]} onclick={() => remove(key.id)}>Oui, retirer</button>
-                            <button class="btn-cancel" onclick={() => (confirmId = null)}>Annuler</button>
+                            <button class="rv-pill sm danger" disabled={busy[key.id]} onclick={() => remove(key.id)}>Oui, retirer</button>
+                            <button class="rv-pill sm" onclick={() => (confirmId = null)}>Annuler</button>
                         {:else}
                             <button class="btn-del" aria-label="Retirer la clé {key.name}" onclick={() => (confirmId = key.id)}>✕</button>
                         {/if}
@@ -121,13 +121,6 @@
         border: 1px solid var(--rv-line); border-radius: var(--rv-radius-sm);
     }
     .add-form input { flex: 1; min-width: 160px; }
-    .btn-add {
-        background: var(--rv-turq); color: var(--rv-on-accent);
-        border: none; border-radius: var(--rv-radius-sm); padding: 8px 16px;
-        font: 500 0.875rem/1 var(--rv-font-sans); cursor: pointer; white-space: nowrap;
-    }
-    .btn-add:disabled { opacity: 0.4; cursor: not-allowed; }
-
     .error { margin: 0; font-size: 0.875rem; color: var(--rv-danger-ink); }
     .hint { margin: 0; font-size: 0.8125rem; color: var(--rv-muted); }
     .loading { color: var(--rv-muted); font-size: 0.875rem; text-align: center; margin: 2rem 0; }
@@ -149,11 +142,4 @@
         border-radius: var(--rv-radius-sm);
     }
     .btn-del:hover { background: var(--rv-danger-soft); color: var(--rv-danger-ink); }
-    .btn-confirm, .btn-cancel {
-        font: 500 0.8125rem/1 var(--rv-font-sans);
-        border-radius: var(--rv-radius-sm); padding: 4px 10px; cursor: pointer;
-    }
-    .btn-confirm { background: var(--rv-danger); color: var(--rv-on-accent); border: 1px solid var(--rv-danger-ink); }
-    .btn-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-cancel { background: var(--rv-panel); color: var(--rv-ink); border: 1px solid var(--rv-line); }
 </style>

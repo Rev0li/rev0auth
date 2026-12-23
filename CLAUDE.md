@@ -113,9 +113,8 @@ routes/
   members/*                — its endpoints (password, avatar, account)
   japprends/*              — admin (login = security key, dashboard, audit,
                              songsurf pages, passkey/* endpoints); +layout =
-                             console shell (one bar: AppNav with the tabs in its
-                             `tabs` snippet, AUTH-28; Activité sub-tabs as pills
-                             atop the page), hidden on /japprends/login
+                             console shell (shared bar AppNav, then the console
+                             tabs under it), hidden on /japprends/login
   portal/+server.ts        — 301 → / (legacy watcher login URL)
 scripts/
   admin-setup.mjs          — admin role + one-time setup code (creates the
@@ -153,27 +152,37 @@ sign-in with PIN (console host).
   side). Links to the console go through `consoleUrl()` / `consoleEntryUrl()`.
 - Page transitions (AUTH-29): same-site navigations use the View Transitions
   API (`onNavigate` in `routes/+layout.svelte`; console hash tabs in
-  `japprends/+layout.svelte`), the top bar and the space-switch thumb keep their
-  own `view-transition-name`. Public portal → console (other site): the page
-  fades out (`html.page-leaving`, `SpaceSwitch`) and fades in on load (`app.css`).
+  `japprends/+layout.svelte`), the top bar keeps its own
+  `view-transition-name`. To another address (console, SongSurf): the page
+  fades out (`html.page-leaving`, `AppNav`) and fades in on load (`app.css`).
   All off with `prefers-reduced-motion`.
 - Admin role, key not yet validated: `/japprends/login`, `/japprends/passkey/{auth,register}-*`
 - Admin-protected (role + validated key): every other `/japprends/*`
 - Member-protected: `/home/friend`, `/members/*`
 
-## Styles (AUTH-14)
+## Shared bar with SongSurf (AUTH-33)
 
-- Single source: MyCss `rv-tokens` v1, imported pinned in `frontend/src/app.css`
-  (`@v1.0.0/dist/rv-tokens.css`). Components use **only** `--rv-*` tokens: no
-  hex colors, no project aliases (the old shadcn-style names `--primary`,
-  `--muted-foreground`… are gone). Fill = `--rv-turq` / `--rv-danger`…, text
-  in a color = the `-ink` variant, text on a fill = `--rv-on-accent`.
-- Theme: light by default, dark via `data-theme="dark"` on `<html>` (set before
-  paint by `app.html`, toggled by `ThemeToggle`, saved in localStorage). Not the
-  `sobre` mode (light only).
-- Fonts: Schibsted Grotesk + JetBrains Mono (Google Fonts, `routes/+layout.svelte`).
-- SongSurf will later be merged into the portal: `lib/components/ui/*` depend on
-  rv-tokens only so it can reuse them as-is.
+Two separate apps that must look like one site. The bar (`lib/AppNav.svelte`:
+Mon espace | SongSurf, theme, account menu) is the MyCss showcase markup; SongSurf
+has the same one (`shell/TopBar.svelte`): **change both together**, and change
+its look in MyCss only.
+- Theme: cookie `rv_theme` (`dark` / `light`) on the portal domain, readable by
+  the subdomains (localStorage is not). Set by both apps, read before paint.
+- SongSurf's account menu links back to `/home/friend`: `#compte` (section),
+  `#console` (admin → console address), `#deconnexion` (logs out). The session and
+  the console address stay known by the portal only.
+
+## Styles (AUTH-14, AUTH-33)
+
+- Single source: MyCss, pinned in `frontend/src/app.html` (`@v1.5.0`: tokens, base,
+  components; keep the same version as SongSurf). Use its `.rv-*` components
+  (`rv-pill`, `rv-win`, `rv-field`, `rv-msg`, `rv-seg`…): no home-made button, card
+  or field. A missing component is added to MyCss, not here. Page styles = layout
+  only, with `--rv-*` tokens: no hex colors. Text in a color = the `-ink` variant,
+  text on a fill = `--rv-on-accent`.
+- Theme: cookie `rv_theme`, else the system preference; `data-theme` on `<html>` (set
+  before paint by `app.html`, toggled by `ThemeToggle`). Not the `sobre` mode.
+- Fonts: Schibsted Grotesk, Pixelify Sans, JetBrains Mono (Google Fonts, `app.html`).
 
 ## Key Design Notes
 

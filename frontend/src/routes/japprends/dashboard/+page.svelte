@@ -31,7 +31,7 @@
 <style>
     .dash-content {
         padding: 1.5rem;
-        max-width: 900px; width: 100%; margin: 0 auto;
+        max-width: 1100px; width: 100%; margin: 0 auto;
     }
 
     @media (max-width: 600px) {

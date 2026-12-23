@@ -31,7 +31,7 @@
         <h1>Audit log admin</h1>
         <div class="actions">
             <input type="text" placeholder="Filtrer (action / acteur / cible)" bind:value={filter} />
-            <button onclick={refresh}>Rafraîchir</button>
+            <button class="rv-pill sm" onclick={refresh}>Rafraîchir</button>
         </div>
     </header>
 
