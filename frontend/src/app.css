@@ -4,6 +4,8 @@
 
 /* ===== Reset ===== */
 *, *::before, *::after { box-sizing: border-box; }
+/* Place de l'ascenseur toujours réservée, comme dans SongSurf : la barre ne bouge pas en passant de l'un à l'autre */
+html { scrollbar-gutter: stable; }
 button { color: inherit; }
 body {
     font-family: var(--rv-font-sans);

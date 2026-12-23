@@ -288,7 +288,7 @@
 </main>
 
 <style>
-    main { max-width: 860px; margin: 0 auto; padding: 3.5rem 1.5rem 6rem; }
+    main { max-width: 896px; margin: 0 auto; padding: 3.5rem 1.5rem 6rem; }
     h1 { margin: 0 0 2.5rem; font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; overflow-wrap: anywhere; }
     h2 { margin: 0 0 1.25rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
     #compte { margin-top: 4rem; scroll-margin-top: 5rem; }
