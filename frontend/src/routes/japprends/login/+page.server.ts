@@ -8,7 +8,7 @@ import { loginUrl, safeReturnTo } from '$lib/server/forward-auth.js';
 // ou par le portail public (mot de passe) puis retour ici. Connecté comme
 // admin : la clé de sécurité valide la session.
 export const load: PageServerLoad = async ({ locals }) => {
-    if (locals.adminSession) throw redirect(303, '/japprends/dashboard');
+    if (locals.adminSession) throw redirect(303, '/japprends');
     if (!locals.memberSession) {
         return {
             mode:        'signin' as const,
