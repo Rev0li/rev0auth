@@ -17,13 +17,14 @@
     // ── Liens utiles, en pied de page (AUTH-34) : ils s'ouvrent dans un nouvel onglet.
     // Jellyfin n'est qu'un lien : ses comptes se gèrent dans Jellyfin, pas ici.
     const LINKS = [
-        { name: 'Jellyfin',  url: 'https://jellyfin.rev0li.duckdns.org/' },
-        { name: 'Portfolio', url: 'https://portfolio.rev0li.duckdns.org/' },
-        { name: 'GitHub',    url: 'https://github.com/Rev0li' },
-        { name: 'LinkedIn',  url: 'https://www.linkedin.com/in/oliver-kientzler-48088020a/' },
-        { name: 'Instagram', url: 'https://www.instagram.com/rev0li' },
-        { name: 'TikTok',    url: 'https://www.tiktok.com/@rev0li_dev' },
+        { name: 'Jellyfin',  url: 'https://jellyfin.rev0li.duckdns.org/',  color: 'linear-gradient(135deg, #AA5CC3, #00A4DC)' },
+        { name: 'Portfolio', url: 'https://portfolio.rev0li.duckdns.org/', img: '/favicon.png' },
+        { name: 'GitHub',    url: 'https://github.com/Rev0li',             color: '#181717' },
+        { name: 'LinkedIn',  url: 'https://www.linkedin.com/in/oliver-kientzler-48088020a/', color: '#0A66C2' },
+        { name: 'Instagram', url: 'https://www.instagram.com/rev0li',      color: 'linear-gradient(45deg, #F58529, #DD2A7B 55%, #8134AF)' },
+        { name: 'TikTok',    url: 'https://www.tiktok.com/@rev0li_dev',    color: '#000' },
     ];
+    const icon = (name: string) => `url('https://cdn.jsdelivr.net/gh/Rev0li/MyCss@v1.7.0/assets/icons/liens/${name.toLowerCase()}.svg')`;
 
     // ── Mon compte : tuiles façon menu de jeu, une seule ouverte à la fois ──
     type Tile = 'password' | 'avatar' | 'delete';
@@ -271,7 +272,14 @@
 </main>
 
 <footer class="rv-footer">
-    {#each LINKS as l (l.name)}<a href={l.url} target="_blank" rel="noopener">{l.name}</a>{/each}
+    {#each LINKS as l (l.name)}
+        <a class="rv-app" href={l.url} target="_blank" rel="noopener" style:--c={l.color}>
+            <span class="rv-app-tile">
+                {#if l.img}<img src={l.img} alt="" />{:else}<i class="rv-ico" style:--ico={icon(l.name)} aria-hidden="true"></i>{/if}
+            </span>
+            {l.name}
+        </a>
+    {/each}
 </footer>
 
 <style>

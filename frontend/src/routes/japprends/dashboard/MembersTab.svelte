@@ -5,7 +5,7 @@
     // quelqu'un : « Inviter quelqu'un » → un lien à envoyer.
     import { invalidateAll } from '$app/navigation';
 
-    type User = { pseudo: string; role: string; createdAt: number };
+    type User = { pseudo: string; role: string; createdAt: number; lastActiveAt: number | null };
     type Invite = { id: number; code: string; note: string; expiresAt: number };
 
     let { users, invites, me, signupUrl, avatarBase }: {
@@ -57,6 +57,20 @@
 
     function since(epoch: number) {
         return new Date(epoch * 1000).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+    }
+    // Dernière activité dans le portail (AUTH-35)
+    const RELATIVE = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' });
+    function seen(epoch: number | null) {
+        if (!epoch) return 'pas encore vu';
+        const s = Math.max(0, now - epoch);
+        if (s < 120) return 'vu à l’instant';
+        if (s < 3600) return `vu ${RELATIVE.format(-Math.floor(s / 60), 'minute')}`;
+        if (s < DAY) return `vu ${RELATIVE.format(-Math.floor(s / 3600), 'hour')}`;
+        if (s < 30 * DAY) return `vu ${RELATIVE.format(-Math.floor(s / DAY), 'day')}`;
+        return `vu le ${new Date(epoch * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    }
+    function seenExact(epoch: number) {
+        return new Date(epoch * 1000).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     }
     function left(inv: Invite) {
         const d = Math.ceil((inv.expiresAt - now) / DAY);
@@ -200,7 +214,7 @@
                 <img class="avatar" src={avatar(u.pseudo)} alt="" loading="lazy" />
                 <span class="pseudo">{u.pseudo}</span>
                 <span class="role" class:admin={u.role === 'admin'}>{ROLE_LABEL[u.role] ?? u.role}</span>
-                <span class="meta">depuis {since(u.createdAt)}</span>
+                <span class="meta">{seen(u.lastActiveAt)}</span>
             </button>
         {/each}
 
@@ -237,6 +251,7 @@
             <div>
                 <h3>{selected.pseudo}</h3>
                 <p class="meta">{ROLE_LABEL[selected.role] ?? selected.role} · depuis {since(selected.createdAt)}</p>
+                <p class="meta">{selected.lastActiveAt ? `Dernière activité : ${seenExact(selected.lastActiveAt)}` : 'Pas encore vu sur le portail'}</p>
             </div>
         </div>
 

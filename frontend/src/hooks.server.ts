@@ -5,6 +5,7 @@ import { isSessionElevated } from '$lib/server/admin-passkey.js';
 import { gateRequest, isConsoleHost, isConsolePath, isMemberSpacePath } from '$lib/server/console-host.js';
 import { isService } from '$lib/server/forward-auth.js';
 import { touch } from '$lib/server/presence.js';
+import { isInteraction, recordActivity } from '$lib/server/activity.js';
 
 await migrateDb();
 
@@ -58,6 +59,8 @@ export const handle: Handle = async ({ event, resolve }) => {
                 event.locals.adminSession = { pseudo: user.name };
             }
             touch(user.id, user.name, user.role, placeOf(event.url, event.request.headers.get('host'), event.request.headers.get('referer')));
+            // Sans attendre : la page ne dépend pas de cette écriture
+            if (isInteraction(event.url.pathname)) void recordActivity(user.id);
         }
     }
 

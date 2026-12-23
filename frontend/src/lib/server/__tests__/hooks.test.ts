@@ -3,14 +3,17 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 // Complément de routes-access.test.ts : de la session BetterAuth aux `locals`
 // que les routes contrôlent (AUTH-05).
 
-const { getSession, isSessionElevated } = vi.hoisted(() => ({
+const { getSession, isSessionElevated, recordActivity } = vi.hoisted(() => ({
     getSession: vi.fn(),
+    recordActivity: vi.fn(),
     isSessionElevated: vi.fn(),
 }));
 
 vi.mock('$lib/server/db/index.js', () => ({ migrateDb: async () => {} }));
 vi.mock('$lib/server/auth-v2.js', () => ({ auth: { api: { getSession } } }));
 vi.mock('$lib/server/admin-passkey.js', () => ({ isSessionElevated }));
+
+vi.mock('$lib/server/activity.js', async (original) => ({ ...(await original<object>()), recordActivity }));
 
 const { handle } = await import('../../../hooks.server.js');
 
@@ -79,6 +82,21 @@ describe('hooks.server — sessions', () => {
         getSession.mockResolvedValue(session({ role: 'admin', active: false }));
         isSessionElevated.mockResolvedValue(true);
         expect(await localsFor(COOKIE)).toEqual({ memberSession: null, adminSession: null });
+    });
+});
+
+describe('hooks.server — dernière activité (AUTH-35)', () => {
+    async function visit(path: string) {
+        getSession.mockResolvedValue(session({ role: 'member', active: true }));
+        recordActivity.mockReset();
+        const url = new URL(`http://localhost${path}`);
+        await handle({ event: { request: new Request(url, { headers: { cookie: COOKIE } }), url, locals: {} } as never, resolve: async () => new Response() });
+        return recordActivity.mock.calls.length;
+    }
+    it('notée pour une page, pas pour la porte de SongSurf ni un onglet ouvert', async () => {
+        expect(await visit('/home/friend')).toBe(1);
+        expect(await visit('/auth/verify?service=songsurf')).toBe(0);
+        expect(await visit('/auth/ping')).toBe(0);
     });
 });
 

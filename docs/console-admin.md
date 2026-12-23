@@ -43,6 +43,9 @@ tailnet  ──► admin.rev0li.duckdns.org/japprends/…  → console (rôle ad
   navigateur bloque les requêtes d'une page publique vers une adresse
   Tailscale (Local Network Access), le test disait toujours « hors tailnet ».
   Hors réseau privé, le lien Console échoue simplement (connexion coupée).
+- **Dernière activité** (AUTH-35) : chaque carte de membre dit quand il a utilisé
+  le portail pour la dernière fois ; date exacte dans sa fiche. Ni SongSurf, ni un
+  onglet simplement ouvert ne comptent.
 - **Clé de sécurité** : le RP ID reste le nom du portail (domaine parent),
   valable pour la console : les clés déjà enregistrées marchent toujours.
   L'origine WebAuthn attendue est `ADMIN_ORIGIN`.
