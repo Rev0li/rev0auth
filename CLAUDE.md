@@ -90,9 +90,9 @@ avatars), shown on the member cards of the console.
 
 - **Account dialogs** (AUTH-36): `lib/AccountDialog.svelte`, opened by the menu of
   `AppNav` (portal and console): password, avatar, account deletion.
-- **Media requests** (AUTH-38): members ask for films and series on `/home/friend`
+- **Media requests** (AUTH-38): members ask for films, series or help on `/home/friend`
   (`/members/requests`), everyone sees the list without names; the admin marks them
-  added or removes them in the console tab Demandes (`/japprends/requests/[id]`).
+  done or removes them in the console tab Demandes (`/japprends/requests/[id]`).
   Table `media_requests`, `lib/server/requests.ts`.
 
 ### Frontend (`frontend/src/`)

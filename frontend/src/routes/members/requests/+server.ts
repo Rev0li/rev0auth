@@ -11,7 +11,7 @@ const REFUSED = {
 export const POST: RequestHandler = async ({ request, locals }) => {
     if (!locals.memberSession) throw error(401, 'Non autorisé.');
     const title = cleanTitle((await request.json().catch(() => null))?.title);
-    if (!title) return json({ ok: false, message: 'Écris le titre du film ou de la série.' }, { status: 400 });
+    if (!title) return json({ ok: false, message: 'Écris ta demande.' }, { status: 400 });
     const result = await addRequest(locals.memberSession.userId, title);
     if (result !== 'added') return json({ ok: false, message: REFUSED[result] }, { status: 409 });
     return json({ ok: true });

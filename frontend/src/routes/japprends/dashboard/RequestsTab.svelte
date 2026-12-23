@@ -1,6 +1,6 @@
 <script lang="ts">
-    // Onglet Demandes (AUTH-38) : films et séries demandés par les membres.
-    // « Ajouté » prévient le membre dans sa liste ; « Retirer » efface la ligne.
+    // Onglet Demandes (AUTH-38) : films, séries ou coup de main demandés par les membres.
+    // « Fait » prévient le membre dans sa liste ; « Retirer » efface la ligne.
     import { invalidateAll } from '$app/navigation';
 
     type Request = { id: number; title: string; done: boolean; author: string | null; createdAt: number };
@@ -19,7 +19,7 @@
     const day = (epoch: number) => new Date(epoch * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 </script>
 
-<h2>Films et séries demandés</h2>
+<h2>Demandes des membres</h2>
 {#if failed}<p class="rv-msg error" role="alert">Ça n’a pas marché, réessaie.</p>{/if}
 {#if requests.length}
     <ul class="rv-list">
@@ -27,9 +27,9 @@
             <li>
                 <span>{r.title}<br /><span class="meta">{r.author ?? 'compte supprimé'}, le {day(r.createdAt)}</span></span>
                 {#if r.done}
-                    <span class="meta">Ajouté</span>
+                    <span class="meta">Fait</span>
                 {:else}
-                    <button class="rv-pill solid sm" type="button" disabled={busy} onclick={() => act(r.id, 'PUT')} aria-label="Ajouté : {r.title}">Ajouté</button>
+                    <button class="rv-pill solid sm" type="button" disabled={busy} onclick={() => act(r.id, 'PUT')} aria-label="Fait : {r.title}">Fait</button>
                 {/if}
                 <button class="rv-pill sm" type="button" disabled={busy} onclick={() => act(r.id, 'DELETE')} aria-label="Retirer : {r.title}">Retirer</button>
             </li>
