@@ -42,6 +42,7 @@ export function adminView(u: User) {
         active:          u.active,
         approved:        u.approved,
         createdAt:       Math.floor(u.createdAt.getTime() / 1000),
+        lastActiveAt:    u.lastActiveAt ? Math.floor(u.lastActiveAt.getTime() / 1000) : null,
     };
 }
 

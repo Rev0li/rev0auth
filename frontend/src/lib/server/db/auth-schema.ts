@@ -18,6 +18,8 @@ export const ba_users = pgTable("ba_users", {
   // Champs métier (ex-web_users), déclarés en additionalFields dans auth-v2.ts
   active: boolean("active").default(true).notNull(),
   approved: boolean("approved").default(false).notNull(),
+  // Dernière interaction avec le portail (AUTH-35, lib/server/activity.ts), hors BetterAuth
+  lastActiveAt: timestamp("last_active_at"),
 });
 
 export const ba_sessions = pgTable(

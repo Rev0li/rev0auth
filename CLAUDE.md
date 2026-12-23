@@ -81,6 +81,10 @@ events: `/japprends/songsurf-journal`, which also shows **who is online**:
 for `/auth/verify`, `console`, or `portail`) plus a 60 s heartbeat from
 `AppNav` (`POST /auth/ping`, also served on the console host); online = active
 in the last 5 min.
+**Last activity** (AUTH-35) is something else: `ba_users.last_active_at`, kept in the
+DB, written by `lib/server/activity.ts` (at most once a minute per member) for
+real use of the portal or console only (never the gate, the heartbeat or
+avatars), shown on the member cards of the console.
 
 ### Frontend (`frontend/src/`)
 
@@ -174,7 +178,7 @@ its look in MyCss only.
 
 ## Styles (AUTH-14, AUTH-33)
 
-- Single source: MyCss, pinned in `frontend/src/app.html` (`@v1.5.0`: tokens, base,
+- Single source: MyCss, pinned in `frontend/src/app.html` (`@v1.7.0`: tokens, base,
   components; keep the same version as SongSurf). Use its `.rv-*` components
   (`rv-pill`, `rv-win`, `rv-field`, `rv-msg`, `rv-seg`…): no home-made button, card
   or field. A missing component is added to MyCss, not here. Page styles = layout
