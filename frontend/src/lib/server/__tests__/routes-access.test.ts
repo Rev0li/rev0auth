@@ -71,6 +71,8 @@ const MATRIX: Record<string, Entry> = {
     '/members/avatar DELETE':          { level: 'member' },
     '/members/avatar/[pseudo] GET':    { level: 'member' },
     '/members/account DELETE':         { level: 'member' },
+    '/members/pixels GET':             { level: 'member' },
+    '/members/pixels POST':            { level: 'member', body: { color: 1, cells: [0] } },
     // Rôle admin, clé pas encore validée (entrée dans la console)
     '/japprends/login load':                     { level: 'consoleEntry' },
     '/japprends/passkey/signin-options POST':    { level: 'public' }, // la clé fait le contrôle

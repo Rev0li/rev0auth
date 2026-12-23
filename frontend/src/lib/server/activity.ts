@@ -8,10 +8,12 @@ import { ba_users } from './db/auth-schema.js';
 //
 // Compte : ouvrir une page, faire une action. Ne compte pas ce que le
 // navigateur envoie seul : battement d'un onglet ouvert, porte des services
-// (SongSurf interroge son serveur en continu), avatars affichés par SongSurf.
+// (SongSurf interroge son serveur en continu), avatars affichés par SongSurf,
+// tableau partagé relu toutes les 3 s.
 const AUTOMATIC = ['/auth/ping', '/auth/verify', '/status', '/members/avatar/', '/avatars/'];
 
-export function isInteraction(path: string): boolean {
+export function isInteraction(method: string, path: string): boolean {
+    if (path === '/members/pixels') return method !== 'GET'; // peindre, pas regarder
     return !AUTOMATIC.some((p) => path.startsWith(p));
 }
 

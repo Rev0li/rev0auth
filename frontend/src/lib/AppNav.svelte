@@ -4,11 +4,14 @@
     // fait dans MyCss ; toute retouche du contenu, dans les deux applications
     // (SongSurf : lib/components/shell/TopBar.svelte).
     import { onMount } from 'svelte';
+    import { replaceState } from '$app/navigation';
     import ThemeToggle from '$lib/ThemeToggle.svelte';
+    import AccountDialog, { type AccountTask } from '$lib/AccountDialog.svelte';
 
-    let { pseudo, avatarSrc, current, songsurfUrl, consoleUrl = null, onLogout }: {
+    let { pseudo, avatarSrc, avatarFilename, current, songsurfUrl, consoleUrl = null, onLogout }: {
         pseudo: string;
         avatarSrc: string;
+        avatarFilename: string | null;  // choix enregistré, repris par la fenêtre Avatar
         current: 'member' | 'console';
         songsurfUrl: string | null;
         consoleUrl?: string | null;     // admins seulement
@@ -18,6 +21,21 @@
     let open = $state(false);
     let imageFailed = $state(false);
     let account = $state<HTMLElement | null>(null);
+    let task = $state<AccountTask | null>(null);
+    let avatarVersion = $state(0);  // nouvel avatar : l'ancienne image est en cache
+
+    // Le menu de SongSurf (autre adresse) renvoie ici par une ancre
+    const ANCHORS: Record<string, AccountTask> = { '#mot-de-passe': 'password', '#avatar': 'avatar', '#supprimer': 'delete' };
+    onMount(() => {
+        if (location.hash === '#compte') open = true;
+        else task = ANCHORS[location.hash] ?? null;
+    });
+    function show(t: AccountTask) { open = false; task = t; }
+    function closed() {
+        task = null;
+        // Sans l'ancre, recharger la page ne rouvre pas la fenêtre
+        if (ANCHORS[location.hash]) replaceState(location.pathname, {});
+    }
 
     // Présence (Activité › Journal) : un battement par minute tant que
     // l'onglet est visible, pour qu'une page ouverte compte comme « en ligne ».
@@ -59,12 +77,19 @@
     <div class="rv-nav-end" bind:this={account}>
         <ThemeToggle />
         <button class="rv-avatar" type="button" aria-label="Mon compte ({pseudo})" aria-expanded={open} onclick={() => { open = !open; }}>
-            {#if imageFailed}{pseudo.charAt(0).toUpperCase()}{:else}<img src={avatarSrc} alt="" onerror={() => { imageFailed = true; }} />{/if}
+            {#if imageFailed}{pseudo.charAt(0).toUpperCase()}{:else}<img src="{avatarSrc}?v={avatarVersion}" alt="" onerror={() => { imageFailed = true; }} />{/if}
         </button>
         <div class="rv-menu" hidden={!open}>
-            <a href="/home/friend#compte" onclick={() => { open = false; }}>Mon compte</a>
+            <button type="button" onclick={() => show('password')}>Mot de passe</button>
+            <button type="button" onclick={() => show('avatar')}>Avatar</button>
             {#if consoleUrl}<a href={consoleUrl} onclick={leave}>Console</a>{/if}
-            <button class="danger" type="button" onclick={onLogout}>Déconnexion</button>
+            <button type="button" onclick={onLogout}>Déconnexion</button>
+            <hr />
+            <button class="danger" type="button" onclick={() => show('delete')}>Supprimer le compte</button>
         </div>
     </div>
 </header>
+
+{#if task}
+    <AccountDialog {task} {pseudo} {avatarFilename} onAvatar={() => { avatarVersion++; imageFailed = false; }} onClose={closed} />
+{/if}

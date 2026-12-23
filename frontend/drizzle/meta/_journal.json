@@ -71,6 +71,13 @@
       "when": 1798049315297,
       "tag": "0009_last_active",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798050840358,
+      "tag": "0010_pixels",
+      "breakpoints": true
     }
   ]
 }

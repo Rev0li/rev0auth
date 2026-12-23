@@ -1,4 +1,4 @@
-import { pgTable, text, bigint, bigserial, timestamp, customType, index } from 'drizzle-orm/pg-core';
+import { pgTable, text, integer, smallint, bigint, bigserial, timestamp, customType, index } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { ba_users } from './auth-schema.js';
 
@@ -73,6 +73,17 @@ export const userAvatars = pgTable('user_avatars', {
     filename:  text('filename'),
     sizeBytes: bigint('size_bytes', { mode: 'number' }),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+// ─── pixels ──────────────────────────────────────────────────────────────────
+// Tableau partagé (AUTH-37) : une ligne par case peinte (dimensions et palette :
+// lib/pixels.ts). Compte supprimé : le dessin reste, sans auteur.
+
+export const pixels = pgTable('pixels', {
+    cell:      integer('cell').primaryKey(),
+    color:     smallint('color').notNull(),
+    userId:    text('user_id').references(() => ba_users.id, { onDelete: 'set null' }),
+    paintedAt: timestamp('painted_at').notNull().defaultNow(),
 });
 
 // ─── admin_passkeys ──────────────────────────────────────────────────────────

@@ -83,8 +83,18 @@ for `/auth/verify`, `console`, or `portail`) plus a 60 s heartbeat from
 in the last 5 min.
 **Last activity** (AUTH-35) is something else: `ba_users.last_active_at`, kept in the
 DB, written by `lib/server/activity.ts` (at most once a minute per member) for
-real use of the portal or console only (never the gate, the heartbeat or
-avatars), shown on the member cards of the console.
+real use of the portal or console only (never the gate, the heartbeat,
+avatars or the board's polling), shown on the member cards of the console.
+
+### Account menu and shared board
+
+- **Account dialogs** (AUTH-36): `lib/AccountDialog.svelte`, opened by the menu of
+  `AppNav` (portal and console): password, avatar, account deletion.
+- **Shared board** (AUTH-37): `lib/PixelBoard.svelte` + `GET/POST /members/pixels`,
+  table `pixels` (one row per painted cell, with its author). Size and palette in
+  `lib/pixels.ts`: the palette index is stored, so only append colors. Open pages
+  re-read it every 3 s (no WebSocket on purpose); a failed stroke waits for the
+  member to retry or cancel.
 
 ### Frontend (`frontend/src/`)
 
@@ -112,9 +122,9 @@ lib/server/
 routes/
   +page.svelte             — member login (POST /auth/password-check)
   signup/                  — invite-based signup
-  home/friend/             — member space, one page (AUTH-20): services, then
-                             account tiles (password, avatar, account deletion)
-  members/*                — its endpoints (password, avatar, account)
+  home/friend/             — member space, one page: shared pixel board (AUTH-37)
+                             and useful links; the account lives in the bar menu
+  members/*                — its endpoints (password, avatar, account, pixels)
   japprends/*              — admin (login = security key, dashboard, audit,
                              songsurf pages, passkey/* endpoints); +layout =
                              console shell (shared bar AppNav, then the console
@@ -172,13 +182,14 @@ has the same one (`shell/TopBar.svelte`): **change both together**, and change
 its look in MyCss only.
 - Theme: cookie `rv_theme` (`dark` / `light`) on the portal domain, readable by
   the subdomains (localStorage is not). Set by both apps, read before paint.
-- SongSurf's account menu links back to `/home/friend`: `#compte` (section),
+- SongSurf's account menu links back to `/home/friend`: `#compte` (opens the
+  menu), `#mot-de-passe` / `#avatar` / `#supprimer` (open that dialog, AUTH-36),
   `#console` (admin → console address), `#deconnexion` (logs out). The session and
   the console address stay known by the portal only.
 
 ## Styles (AUTH-14, AUTH-33)
 
-- Single source: MyCss, pinned in `frontend/src/app.html` (`@v1.7.0`: tokens, base,
+- Single source: MyCss, pinned in `frontend/src/app.html` (`@v1.8.0`: tokens, base,
   components; keep the same version as SongSurf). Use its `.rv-*` components
   (`rv-pill`, `rv-win`, `rv-field`, `rv-msg`, `rv-seg`…): no home-made button, card
   or field. A missing component is added to MyCss, not here. Page styles = layout

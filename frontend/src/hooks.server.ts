@@ -60,7 +60,7 @@ export const handle: Handle = async ({ event, resolve }) => {
             }
             touch(user.id, user.name, user.role, placeOf(event.url, event.request.headers.get('host'), event.request.headers.get('referer')));
             // Sans attendre : la page ne dépend pas de cette écriture
-            if (isInteraction(event.url.pathname)) void recordActivity(user.id);
+            if (isInteraction(event.request.method, event.url.pathname)) void recordActivity(user.id);
         }
     }
 

@@ -50,6 +50,7 @@
     <AppNav
         pseudo={data.shell.pseudo}
         avatarSrc={data.shell.avatarUrl}
+        avatarFilename={data.shell.avatarFilename}
         current="console"
         songsurfUrl={data.shell.songsurfUrl}
         consoleUrl="/japprends/dashboard"
