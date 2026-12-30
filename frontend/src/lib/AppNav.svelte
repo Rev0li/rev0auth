@@ -84,8 +84,10 @@
             <button type="button" onclick={() => show('avatar')}>Avatar</button>
             {#if consoleUrl}<a href={consoleUrl} onclick={leave}>Console</a>{/if}
             <button type="button" onclick={onLogout}>Déconnexion</button>
-            <hr />
-            <button class="danger" type="button" onclick={() => show('delete')}>Supprimer le compte</button>
+            {#if !consoleUrl}<!-- un admin ne peut pas supprimer son propre compte -->
+                <hr />
+                <button class="danger" type="button" onclick={() => show('delete')}>Supprimer le compte</button>
+            {/if}
         </div>
     </div>
 </header>

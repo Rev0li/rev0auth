@@ -219,8 +219,8 @@ its look in MyCss only.
   (AUTH-27): Membre / Modérateur / Admin via `PUT /japprends/users/[pseudo]`,
   audited; admin needs a confirmation (immediate in gated services, console
   only once a security key is registered). An admin can neither change their
-  own role/active flag nor delete their own account (409), so one admin always
-  remains. `mod` has no extra rights yet (future whiteboard).
+  own role/active flag nor delete their own account (409, from the console and
+  from `/members/account`), so one admin always remains. `mod` has no extra rights yet (future whiteboard).
 - Member identity = BetterAuth `user.id` (`locals.memberSession.userId`); the
   pseudo shown is `user.name`, set server-side only (no route lets a client
   change it). Only an active account gets a member session.

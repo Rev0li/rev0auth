@@ -55,6 +55,6 @@
 ## Prérequis
 
 - [ ] Repo GitHub existant : `git@github.com:Rev0li/auth-selfhost-rust.git` ✅
-- [ ] VPS accessible en SSH : `revovps@94.23.107.22` ✅
+- [ ] VPS accessible en SSH : `<user>@<IP>` ✅
 - [ ] `.env` et `.secrets` déjà en place sur le VPS ✅
 - [ ] Docker Compose fonctionnel sur le VPS ✅

@@ -15,6 +15,8 @@ vi.mock('$lib/server/audit.js', () => ({ writeAudit: vi.fn(async () => {}) }));
 
 const { PUT, DELETE } = await import('../../../routes/japprends/users/[pseudo]/+server.js');
 
+const { DELETE: DELETE_OWN } = await import('../../../routes/members/account/+server.js');
+
 const ADMIN = { memberSession: null, adminSession: { pseudo: 'Revo' } } as unknown as App.Locals;
 
 function put(pseudo: string, body: unknown) {
@@ -70,5 +72,21 @@ describe('supprimer un compte', () => {
         const r = await del('revo');
         expect(r.status).toBe(409);
         expect(users.deleteUser).not.toHaveBeenCalled();
+    });
+});
+
+describe('supprimer son compte depuis l\'espace membre', () => {
+    const own = (role: string) => DELETE_OWN({
+        locals: { memberSession: { pseudo: 'Revo', role, userId: 'u1', sessionId: 's1' }, adminSession: null },
+    } as never) as Promise<Response>;
+
+    it('refuse à un admin, même sans clé validée', async () => {
+        expect((await own('admin')).status).toBe(409);
+        expect(users.deleteUser).not.toHaveBeenCalled();
+    });
+
+    it.each(['guest', 'member', 'mod'])('accepte pour %s', async (role) => {
+        expect((await own(role)).status).toBe(200);
+        expect(users.deleteUser).toHaveBeenCalledWith('u1');
     });
 });

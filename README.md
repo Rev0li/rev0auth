@@ -31,7 +31,7 @@ Le schéma est géré par des migrations Drizzle (`frontend/drizzle/`), appliqu�
 ### Stack complète (Docker)
 
 ```bash
-make gen-secret               # crée .env interactivement
+make gen-secret               # crée .env et .secrets, garde les valeurs existantes
 make launch-all               # docker compose up -d --build (postgres + frontend)
 make admin-setup PSEUDO=moi   # compte admin + code pour enregistrer la clé de sécurité
 # Vérif : http://localhost:4173 → connexion → « Console admin » → code + clé
