@@ -72,7 +72,7 @@ jobs:
 | `VPS_HOST` | IP du VPS |
 | `VPS_USER` | User SSH |
 | `VPS_SSH_KEY` | Clé privée `github_deploy_auth` |
-| `VPS_PORT` | Port SSH (ex: 4991) |
+| `VPS_PORT` | Port SSH (ex: 2222) |
 
 > ⚠️ **Piège fréquent** : oublier `VPS_PORT`. Sans lui, la connexion SSH bloque
 > en silence et le workflow timeout après plusieurs minutes.

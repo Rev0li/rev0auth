@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 // Import module fresh each test by re-requiring to reset module state
 // We test the logic by importing the functions directly
@@ -9,8 +9,30 @@ describe('rate limiter', () => {
     const UNKNOWN = '99.99.99.99';
 
     beforeEach(() => {
+        vi.useFakeTimers();
         clearAttempts(IP);
         clearAttempts(UNKNOWN);
+    });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('stays blocked for 15 minutes, then starts again from zero', () => {
+        for (let i = 0; i < 5; i++) recordFailure(IP);
+        vi.advanceTimersByTime(14 * 60 * 1000);
+        expect(checkRateLimit(IP).blocked).toBe(true);
+        vi.advanceTimersByTime(60 * 1000);
+        expect(checkRateLimit(IP).blocked).toBe(false);
+        for (let i = 0; i < 4; i++) recordFailure(IP);
+        expect(checkRateLimit(IP).blocked).toBe(false);
+        recordFailure(IP);
+        expect(checkRateLimit(IP).blocked).toBe(true);
+    });
+
+    it('forgets old failures', () => {
+        for (let i = 0; i < 10; i++) {
+            recordFailure(IP);
+            vi.advanceTimersByTime(24 * 60 * 60 * 1000);
+        }
+        expect(checkRateLimit(IP).blocked).toBe(false);
     });
 
     it('allows fresh IPs', () => {

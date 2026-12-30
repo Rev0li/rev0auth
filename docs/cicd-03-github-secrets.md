@@ -28,9 +28,9 @@ visibles dans les logs.
 | Nom | Valeur | Comment l'obtenir |
 |---|---|---|
 | `VPS_SSH_KEY` | Clé privée entière | `cat ~/.ssh/github_deploy_auth` sur ta machine de dev |
-| `VPS_HOST` | IP du VPS | ex: `94.23.107.22` |
-| `VPS_USER` | User SSH | ex: `revovps` |
-| `VPS_PORT` | Port SSH | ex: `4991` |
+| `VPS_HOST` | IP du VPS | ex: `203.0.113.10` |
+| `VPS_USER` | User SSH | ex: `deploy` |
+| `VPS_PORT` | Port SSH | ex: `2222` |
 
 > ⚠️ **Piège fréquent** : oublier `VPS_PORT` si ton VPS n'est pas sur le port 22.
 > Sans ça, le workflow GitHub Actions bloque en silence sur la connexion SSH.

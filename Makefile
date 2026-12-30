@@ -4,14 +4,14 @@ SHELL := /usr/bin/env bash
 
 help:
 	@echo "Targets:"
-	@echo "  make gen-secret          — create/update .env interactively"
+	@echo "  make gen-secret          — create missing secrets in .env (keeps existing ones)"
 	@echo "  make admin-setup PSEUDO=x — rôle admin + code d'installation de la clé (15 min)"
 	@echo "  make launch-all          — docker compose up -d --build"
 	@echo "  make stop-all            — docker compose down"
 	@echo "  make status              — show container status"
 	@echo "  make test                — frontend check + vitest"
 	@echo "  make preflight           — pre-deploy checks (env + docker build)"
-	@echo "  make snapshot            — tarball of deployable files"
+	@echo "  make snapshot            — tarball of the last commit"
 	@echo "  make frontend-dev        — vite dev server (port 5173)"
 	@echo "  make setup-vps ARGS='--admin-user deploy --dry-run'"
 	@echo "  make caddy-install ARGS='--dry-run'"

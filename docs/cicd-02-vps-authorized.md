@@ -21,17 +21,17 @@ VPS            ──SSH──> GitHub    (clé github_rev0auth    — étape 2B
 Depuis ta machine de dev :
 
 ```bash
-cat ~/.ssh/github_deploy_auth.pub | ssh -p <PORT> revovps@<IP> "cat >> ~/.ssh/authorized_keys"
+cat ~/.ssh/github_deploy_auth.pub | ssh -p <PORT> <user>@<IP> "cat >> ~/.ssh/authorized_keys"
 ```
 
-> ⚠️ **Piège fréquent** : si ton VPS utilise un port SSH non standard (ex: 4991),
+> ⚠️ **Piège fréquent** : si ton VPS utilise un port SSH non standard (autre que 22),
 > il faut le préciser avec `-p <PORT>` dans toutes les commandes ssh/scp/rsync.
 > Sans ça, la connexion bloque indéfiniment sans message d'erreur.
 
 ### Vérification
 
 ```bash
-ssh -i ~/.ssh/github_deploy_auth -p <PORT> revovps@<IP> "echo OK"
+ssh -i ~/.ssh/github_deploy_auth -p <PORT> <user>@<IP> "echo OK"
 # → OK  (sans mot de passe)
 ```
 

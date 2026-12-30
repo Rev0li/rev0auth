@@ -1,132 +1,48 @@
 #!/usr/bin/env bash
-# gen_secret.sh — interactive secret generator for rev0auth
-# Creates or updates .env with all required values.
-# Usage: ./scripts/gen_secret.sh
+# gen_secret.sh — complète .env : génère les secrets absents, ne touche jamais à
+# ceux qui existent (dans .env ou .secrets) et n'affiche aucune valeur.
+# Changer un secret : effacer sa ligne, puis relancer. Exception,
+# POSTGRES_PASSWORD : à changer aussi dans la base (ALTER USER), et dans DATABASE_URL.
 set -euo pipefail
+umask 077
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ENV_FILE="$ROOT/.env"
+SECRETS_FILE="$ROOT/.secrets" # exigé par docker-compose.yml, lu après .env
 
-RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; CYAN='\033[0;36m'; NC='\033[0m'
-ok()   { echo -e "${GREEN}✓${NC} $*"; }
-warn() { echo -e "${YELLOW}⚠${NC}  $*"; }
-ask()  { echo -e "${CYAN}?${NC}  $*"; }
-sep()  { echo -e "\n${CYAN}──────────────────────────────────────────${NC}"; }
+touch "$ENV_FILE" "$SECRETS_FILE"
+chmod 600 "$ENV_FILE" "$SECRETS_FILE"
 
-gen_hex() { openssl rand -hex "${1:-32}"; }
-
-# Read current value of a key from .env (strips quotes)
-current_val() {
-    local key="$1"
-    [[ -f "$ENV_FILE" ]] || { echo ""; return; }
-    grep -E "^${key}=" "$ENV_FILE" | head -1 | cut -d= -f2- | tr -d "'" | tr -d '"' || true
+# Valeur en vigueur : .secrets l'emporte sur .env, comme dans Docker Compose
+value_of() {
+    local file line
+    for file in "$SECRETS_FILE" "$ENV_FILE"; do
+        line=$(grep -E "^$1=" "$file" | tail -1) || continue
+        line=${line#*=}
+        line=${line#[\"\']}
+        printf '%s' "${line%[\"\']}"
+        return
+    done
 }
 
-prompt_value() {
-    # prompt_value VARNAME "description" "default" "gen_command_or_empty"
-    local key="$1" desc="$2" default="$3" gen_cmd="${4:-}"
-    local current
-    current=$(current_val "$key")
-
-    sep
-    echo -e "  Key  : ${CYAN}${key}${NC}"
-    echo    "  Info : ${desc}"
-    [[ -n "$current" ]]  && echo -e "  Current: ${YELLOW}${current:0:60}${NC}"
-    [[ -n "$gen_cmd" ]]  && echo    "  (Enter = auto-generate)"
-    [[ -z "$gen_cmd" && -n "$current" ]] && echo "  (Enter = keep current)"
-    [[ -z "$gen_cmd" && -z "$current" && -n "$default" ]] && echo "  (Enter = use default: ${default})"
-
-    ask "New value:"
-    read -r input
-
-    if [[ -z "$input" ]]; then
-        if   [[ -n "$gen_cmd" ]]; then
-            input=$(eval "$gen_cmd"); ok "Generated."
-        elif [[ -n "$current" ]]; then
-            input="$current";        ok "Kept existing."
-        elif [[ -n "$default" ]]; then
-            input="$default";        ok "Using default."
-        else
-            warn "Left empty."
-        fi
+# ensure CLE valeur : ajoute la clé si elle est absente ou vide
+ensure() {
+    if [[ -n "$(value_of "$1")" ]]; then
+        echo "  $1 : gardé"
+        return
     fi
-
-    echo "${key}='${input}'" >> "$TMP_ENV"
-    # Export so later prompts can reference it (e.g. DATABASE_URL uses POSTGRES_PASSWORD)
-    export "${key}=${input}"
+    local file="$ENV_FILE"
+    # Ligne vide dans .secrets : elle masquerait celle de .env
+    grep -qE "^$1=" "$SECRETS_FILE" && file="$SECRETS_FILE"
+    sed -i "/^$1=/d" "$file"
+    [[ -s "$file" && -n "$(tail -c1 "$file")" ]] && echo >> "$file"
+    printf "%s='%s'\n" "$1" "$2" >> "$file"
+    echo "  $1 : créé"
 }
 
-# ── Init ──────────────────────────────────────────────────────────────────────
-TMP_ENV=$(mktemp)
-trap 'rm -f "$TMP_ENV"' EXIT
+ensure POSTGRES_PASSWORD  "$(openssl rand -hex 24)"
+ensure DATABASE_URL       "postgres://postgres:$(value_of POSTGRES_PASSWORD)@postgres:5432/rev0auth"
+ensure BETTER_AUTH_SECRET "$(openssl rand -hex 32)"
+ensure SONGSURF_URL       "http://localhost:9000"
 
-echo ""
-echo -e "${CYAN}╔══════════════════════════════════════════╗${NC}"
-echo -e "${CYAN}║    rev0auth — Secret & Config Generator  ║${NC}"
-echo -e "${CYAN}╚══════════════════════════════════════════╝${NC}"
-echo ""
-echo "  Creates or updates ${CYAN}.env${NC}. Enter = auto-generate / keep current."
-echo ""
-
-# ── Database ─────────────────────────────────────────────────────────────────
-sep
-echo -e "  ${CYAN}── Database ──${NC}"
-prompt_value "POSTGRES_PASSWORD" \
-    "PostgreSQL password (used by Docker Compose postgres container)" \
-    "" "gen_hex 24"
-
-# Auto-build DATABASE_URL from the password just entered
-_suggested_url="postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/rev0auth"
-sep
-echo -e "  Key  : ${CYAN}DATABASE_URL${NC}"
-echo    "  Info : Full Postgres connection URL. Leave empty for Docker Compose default."
-echo -e "  Suggested: ${YELLOW}${_suggested_url}${NC}"
-echo    "  (Enter = use suggested, 'skip' = leave empty)"
-ask "New value:"
-read -r _db_input
-if [[ "$_db_input" == "skip" || "$_db_input" == "" ]]; then
-    # Leave empty — docker-compose injects the URL itself from POSTGRES_PASSWORD
-    echo "DATABASE_URL=''" >> "$TMP_ENV"
-    ok "Left empty (Docker Compose will build it from POSTGRES_PASSWORD)."
-else
-    echo "DATABASE_URL='${_db_input}'" >> "$TMP_ENV"
-    ok "Set."
-fi
-
-# ── Auth ──────────────────────────────────────────────────────────────────────
-sep
-echo -e "  ${CYAN}── Auth ──${NC}"
-echo    "  BETTER_AUTH_SECRET signe le cookie de session : le changer déconnecte tout le monde."
-prompt_value "BETTER_AUTH_SECRET" \
-    "Session signing secret — min 32 bytes." \
-    "" "gen_hex 32"
-
-# ── SongSurf URL ─────────────────────────────────────────────────────────────
-sep
-echo -e "  ${CYAN}── SongSurf URL ──${NC}"
-echo    "  Adresse publique de SongSurf, derrière la porte du portail (Caddy)."
-echo    "  Prod : https://songsurf.<domaine>"
-prompt_value "SONGSURF_URL" \
-    "URL d'accès à SongSurf (bouton membre)" \
-    "http://localhost:9000" ""
-
-# ── Write ─────────────────────────────────────────────────────────────────────
-sep
-echo ""
-
-if [[ -f "$ENV_FILE" ]]; then
-    cp "$ENV_FILE" "${ENV_FILE}.bak"
-    warn "Backed up existing .env → .env.bak"
-fi
-
-cp "$TMP_ENV" "$ENV_FILE"
-chmod 600 "$ENV_FILE"
-
-echo ""
-ok "Written to ${ENV_FILE} (chmod 600)"
-echo ""
-echo -e "  ${CYAN}Next steps:${NC}"
-echo    "  1. make launch-all                  — build Docker image + start all services"
-echo    "  2. make admin-setup PSEUDO=<pseudo> — compte admin + code pour enregistrer la clé de sécurité"
-echo    "  3. SongSurf : SONGSURF_PROXY_SECRET identique sur le NAS et dans le fichier Caddy (infra/caddy)"
-echo ""
+echo "Prêt. Ensuite : make launch-all, puis make admin-setup PSEUDO=<pseudo>"
